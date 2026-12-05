@@ -1,4 +1,4 @@
-<p align="center"><img src="src/icons/brand/icon-128.png" width="96" alt="Technion 4 de lazy logo"></p>
+<p align="center"><img src="src/icons/brand/icon-128.png" width="96" alt="Technion 4 Dummies logo"></p>
 
 <h1 align="center">Technion 4 de lazy</h1>
 
