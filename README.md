@@ -1,14 +1,14 @@
-<p align="center"><img src="src/icons/brand/icon-128.png" width="96" alt="Technion 4 Dummies logo"></p>
+<p align="center"><img src="src/icons/brand/icon-128.png" width="96" alt="Technion 4 de lazy logo"></p>
 
 <h1 align="center">Technion 4 de lazy</h1>
 
 <p align="center">
 Everything a lazy Technion student needs, in one browser extension. By <b>Liad Simchony</b>.<br>
-Auto-login · all assignments in one place · Panopto downloads & transcripts · AI study tools · Claude can control a tab
+Auto-login · all assignments in one place · Panopto downloads & transcripts · AI study tools · a modern Moodle · Claude can control a tab
 </p>
 
 <p align="center">
-<img alt="Version" src="https://img.shields.io/badge/version-1.2.0-0866FF">
+<img alt="Version" src="https://img.shields.io/badge/version-1.11.0-0866FF">
 <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
 <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-green">
 <img alt="Free" src="https://img.shields.io/badge/price-free-e41e3f">
@@ -20,7 +20,7 @@ Auto-login · all assignments in one place · Panopto downloads & transcripts ·
 
 <p align="center">
 <a href="#features">Features</a> · <a href="#install">Install</a> · <a href="#build-from-source">Build</a> ·
-<a href="#donate">Donate</a> · <a href="#privacy">Privacy</a> ·
+<a href="#donate">Buy me a coffee</a> · <a href="#privacy">Privacy</a> ·
 <a href="#hebrew">עברית</a>
 </p>
 
@@ -35,6 +35,38 @@ Auto-login · all assignments in one place · Panopto downloads & transcripts ·
   **Claude, ChatGPT, Gemini or Perplexity** with ready prompts: summary + to-dos, help with an assignment, explain +
   practice, deadlines, translate, **build a study website, flashcards + quiz, video script**.
 - 9-digit ID numbers are hidden by default.
+- **Hebrew stays right-to-left.** Summaries, sites and documents the AI makes from your pages follow the
+  hebrew-rtl rules (`dir="rtl"`, isolated English and code, RLM on English-first Markdown lines,
+  `cssclasses: [hebrew-rtl]` for Obsidian). On by default; can be turned off in settings.
+
+### 📑 Summarize anything you study from
+
+A **"✨ סכם"** button next to every lecture and tutorial file on Moodle: PDF, PowerPoint, Word, e-books (EPUB),
+Moodle books and pages, Jupyter notebooks, code and text files, and photos. It's also on the material's own page and
+next to folders. The extension reads the material with your own login and sends it to the AI with buttons that fit:
+tutorials get **full step-by-step solutions** and **similar practice problems**, books get **chapter by chapter**, code
+gets **"explain the code"**, and everything gets summaries, flashcards, likely exam questions and study sites. When
+pages are pictures (scans, handwriting), the file itself is attached to the chat for you. Files on your computer work
+too (popup → "סיכום מצגת, PDF, תרגול או ספר עם AI").
+
+### 🎓 An e-learning site for the whole course
+
+On a Moodle course page, **"🎓 אתר לימוד לכל הקורס"** gathers every file (PDF, PowerPoint, Word, including folders) and
+every Panopto recording of the course. Then:
+
+- **Build an e-learning site with AI**: all the text and lecture transcripts go into one course pack, and Claude or
+  ChatGPT opens with the pack **already attached** and a prompt for a full site: modules by topic, formulas, worked
+  examples, embedded recordings with jump-to timestamps, flashcards, quizzes and a final exam.
+- **Download everything** into `Technion 4 de lazy/<course>/<topic>/` (recordings too, if you want).
+- **Download the course pack** for NotebookLM (Video and Audio Overviews).
+
+### 📸 Ask about what's on screen, and turn videos into study kits
+
+On a Panopto recording, **"📸 הסבר לי מה רואים עכשיו"** (and the "Ask AI" button on any page with a video) attaches a
+**picture of the current frame** to Claude/ChatGPT along with the nearby transcript, so the AI sees the formula or
+slide, not just the words. And the **"🎬 Video → study kit"** page turns a lecture video you downloaded into a
+summary, quiz, flashcards or study site — frames are sampled **in your browser**, and nothing is uploaded or stored
+until you send it.
 
 ### 🎬 Panopto: download, transcripts and videos
 
@@ -75,6 +107,24 @@ The **"קישורים שימושיים"** tab groups everything in one place, an
 - **Reservists, disabled veterans and benefits**: the IDF reserves site, Kol Zchut (student reservist rights),
   Behatsdaa, Hever, ארגון נכי צה"ל, the Ministry of Defense Rehabilitation Department, the Discharged Soldiers and
   Reservists Division, and יהלומים לחיים (פורום יהלומי קרב).
+- **Student discounts**: GitHub Student Pack (Copilot Student), JetBrains IDEs, Microsoft 365 with your Technion
+  account, Azure for Students, Apple Music student plan, Notion Education Plan, Figma, Autodesk. Labels follow the
+  vendors' official pages, with a "last checked" date. There are no affiliate links, and offers can change.
+- **Student laptops**: iDigital's official student page (participating Mac/iPad models, Israel, student certificate +
+  ID). No official Israeli student page could be verified for Lenovo, Dell or HP, so they aren't listed.
+- **For the lazy**: Wolt, Netflix, Friv games, and shopping: SHEIN, Terminal X, Factory 54, ASOS, Zara, Castro, Fox.
+
+### 🗓️ Exam study plan
+
+In the course builder, pick the exam date and press **"🗓️ תוכנית למידה למבחן"**: Claude gets all the course material
+and builds a realistic day-by-day plan (which file, which recording and timestamps, which exercises), with check
+questions for each day and a "must know if I'm out of time" list.
+
+### 🧭 SAP navigator
+
+On the SAP student portal, a **"🧭 ניווט ב־SAP"** button lists common tasks (course registration, my courses,
+requests and appeals, certificates, exam card, grades) with the path in words. **"הובל אותי"** clicks through the
+portal menus for you, and each task links to the official guide.
 
 ### 🧰 Everything from Technion++
 
@@ -82,9 +132,40 @@ Auto-login to Moodle, Panopto, SAP, CS sites and Grades · upcoming assignments 
 notifications · the **Organizer** that combines them all · Panopto upgrades (speed, volume boost, dark mode, course
 downloads) · GPA calculator · real-time buses · open restaurants · printing · course material downloads.
 
+### ⏱️ Study mode: Pomodoro and on-device dictation
+
+**"מצב לימוד"** in the tools tab opens a Pomodoro timer and a dictation box.
+
+- The timer has editable lengths, pause/resume/reset/skip and optional notifications. It keeps running with the tab
+  closed. Only its settings and the current phase are stored, locally; there is no history or tracking.
+- Dictation starts only when you press the mic. It uses Chrome's on-device speech recognition only (Chrome 139+) and
+  never a cloud fallback. If local recognition isn't available for your language, it stays off and says so. No audio
+  is kept.
+
+### ✨ Modern Moodle theme and a movable course sidebar
+
+On the supported Moodle sites, the site theme becomes a fuller Moodle design: cards, sections, activity rows,
+tables, forms, buttons, alerts, badges, dialogs and the dashboard, in light and night mode.
+
+- It changes looks only, and it stays off on login, quiz attempts and the submission editor.
+- Toggle it under Settings (site theme → מודל) or with "✨ עיצוב מודרני" in the extension's card inside Moodle.
+- **"⇅ למעלה"** in the course-index sidebar moves the sidebar to a strip at the top; **"⇆ לצד"** moves it back.
+
+### ✨ Site theme for the Technion sites
+
+An optional setting ("✨ עיצוב Meta לאתרי הטכניון") adds a light visual layer to Moodle, Panopto, grades, WebWork, the
+CS sites, SAP and other Technion pages: accent links and buttons, rounded cards and a clear keyboard focus ring.
+
+- It is off by default and can be switched off per site; it reverts immediately, with no reload.
+- It changes looks only: it never moves, hides or resizes the site's controls, and it never restyles the extension's
+  own panels.
+- Its colours meet WCAG AA in light and dark.
+
 ### 🎨 Design
 
-A Meta-inspired design system for the popup, settings, Organizer and calculator, in light and dark. Also **dark mode
+Links show bundled icons or a local letter badge in a tile grid (no third-party icon requests). See
+[DESIGN.md](DESIGN.md) for the tokens and accessibility rules. A welcome page walks new users through setup, and
+"📣 שתף" sends the extension to your class WhatsApp or Telegram group. A Meta-inspired design system for the popup, settings, Organizer and calculator, in light and dark. Also **dark mode
 for every Technion site** and **quick search** in the popup.
 
 ---
@@ -100,6 +181,20 @@ for every Technion site** and **quick search** in the popup.
 3. Pin the extension, open its settings and enter your Technion username and password for auto-login.
 
 To update, unzip the new version over the same folder and click **↻ Reload** on `chrome://extensions`.
+
+### 📱 iPhone, iPad, Android and other browsers
+
+The same extension runs outside desktop Chrome too:
+
+| Where                          | How                                                                                                                                                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Edge, Brave, Arc, Opera**    | Same zip, same steps as Chrome (`edge://extensions`, `brave://extensions`…).                                                                                                                                                                                     |
+| **Firefox (computer)**         | `npm run build:firefox`, then `about:debugging` → This Firefox → Load Temporary Add-on → pick the zip. For a permanent install it has to be signed on addons.mozilla.org.                                                                                        |
+| **Android**                    | Browsers that run Chrome extensions, such as **Lemur** or **Quetta**, install it from the Chrome Web Store (or Lemur from a `.crx` file). **Firefox for Android** works once the add-on is on addons.mozilla.org. Chrome for Android doesn't support extensions. |
+| **iPhone / iPad / Mac Safari** | On a Mac with Xcode: `npm run build:safari` builds an Xcode project. Open it, choose your iPhone and press Run, then turn it on in Settings → Apps → Safari → Extensions. Sharing it with others needs the Apple Developer Program and the App Store.            |
+
+On phones some features are limited: Safari on iPhone has no downloads API (files are saved one by one, without
+folders), and "Claude controls a tab" needs Claude Desktop on a computer.
 
 ### Claude Desktop connector (optional)
 
@@ -131,7 +226,7 @@ Load `dist/` with **Load unpacked**.
 
 Checks: `npx tsc --noEmit -p .` · `npx eslint .` · `npx prettier --check .` (or `npm run check`).
 
-Pushing a tag like `v1.2.0` makes GitHub Actions build everything and publish a Release with the extension zip and the
+Pushing a tag like `v1.9.0` makes GitHub Actions build everything and publish a Release with the extension zip and the
 connector attached (`.github/workflows/release.yml`).
 
 ### Project layout
@@ -146,7 +241,11 @@ connector attached (`.github/workflows/release.yml`).
 | `src/js/panopto_study.ts`                     | Panopto download / transcript / NotebookLM panel                                 |
 | `src/js/ai_control.ts`, `src/js/ai_bridge.ts` | "Let Claude control this tab" (page side + background side)                      |
 | `src/js/site_dark.ts`                         | Dark mode for Technion sites                                                     |
-| `src/css/tsk.css`                             | Design system (tokens + components, light and dark)                              |
+| `src/js/site_meta.ts`                         | Optional site theme + modern Moodle theme toggle (+ course-sidebar position)     |
+| `src/js/focus.ts`, `src/js/pomo.ts`           | Study mode: Pomodoro timer and on-device dictation                               |
+| `src/css/tsk.css`                             | Extension design system (tokens + components, light and dark)                    |
+| `src/css/moodle_theme.css`                    | Modern Moodle theme (see [DESIGN.md](DESIGN.md) §10)                             |
+| `tests/`                                      | Moodle-theme regression test with local fixtures (no network, no real data)      |
 | `bridge/`                                     | Claude Desktop / Claude Code connector (MCP server, packed as `.mcpb`)           |
 
 ### Contributing
@@ -158,17 +257,12 @@ Bug reports and pull requests are welcome. Please run `npm run check` before ope
 
 <a id="donate"></a>
 
-## ❤️ Donate / תרומה
+## ☕ Support (optional)
 
-The extension is free and will stay free. If it saved you time, donate directly to one of these. The money goes
-straight to them and never passes through this project.
-
-- **ארגון נכי צה"ל** (IDF Disabled Veterans Organization): [in Israel (₪)](https://yedidim-inz.org.il/donate/) ·
-  [from abroad](https://zdvo.org/?p=4197)
-- **פורום יהלומי קרב** (עמותת יהלומים לחיים, for veterans with combat PTSD):
-  [donate (₪)](https://diamonds4life.co.il/donations/)
-
-Forks can change the list in `brand.json` → `donate`.
+The extension is free and will stay free. Donations unlock nothing. If it saved you time, you can leave a one-time
+tip through PayPal from the About page or the popup. Payment happens on PayPal's site, never inside the extension.
+The button appears only when `brand.json` → `coffee.url` is an `https://paypal.me/…` link (here:
+[paypal.me/LiadSimchony](https://paypal.me/LiadSimchony)). Forks set their own.
 
 ## Privacy
 
@@ -178,7 +272,8 @@ no servers of our own. Page content goes to an AI service only when you click, a
 
 ## Disclaimer
 
-An independent student project. **Not affiliated with, endorsed by or supported by the Technion – Israel Institute of
+See **[DISCLAIMER.md](DISCLAIMER.md)** for the full terms (no warranty, personal-study-only downloads, respect
+copyright and academic integrity, AI output may be wrong). In short: an independent student project. **Not affiliated with, endorsed by or supported by the Technion – Israel Institute of
 Technology.** "Technion" is used only to describe the websites the extension works with. Download lectures only for
 your own studying, and respect your lecturers' choices and the Technion's rules.
 
@@ -205,21 +300,27 @@ Amiran (itself based on Technion+ by Maor Levy), licensed under GPL-3.0. Modific
 
 - **כפתור "שאל את ה־AI"** בכל אתרי הטכניון (או Alt+A): סיכום, עזרה בתרגיל, בניית אתר לימוד, כרטיסיות ובוחן, תסריט
   לסרטון. עובד עם Claude, ChatGPT, Gemini או Perplexity.
+- **אתר לימוד לכל הקורס:** כפתור "🎓 אתר לימוד לכל הקורס" במודל אוסף את כל הקבצים וההקלטות, ובונה מהם עם Claude אתר
+  לימוד מלא (מודולים, נוסחאות, סרטונים מוטמעים, בחנים) — או מוריד את הכל בבת אחת.
+- **סיכום כל חומר לימוד:** כפתור "✨ סכם" ליד כל PDF, מצגת, תרגול, ספר, מחברת, קוד ותמונה במודל — לתרגולים יש פתרון מלא צעד אחר צעד ותרגילים דומים — סיכום, שקף אחר שקף, כרטיסיות, שאלות
+  מבחן, אתר לימוד או NotebookLM.
+- **ניווט ב־SAP:** רשימת משימות נפוצות (רישום, בקשות, אישורים, כרטיס נבחן) וכפתור "הובל אותי" שלוחץ בשבילך על
+  התפריטים.
 - **פנופטו:** הורדת ההרצאה כ־MP4, הורדת התמליל, הפיכתו לחומר לימוד עם AI, ו־**NotebookLM** לסרטון או פודקאסט
   מההרצאה.
 - **Claude שולט בלשונית:** משתפים לשונית אחת, ו־Claude Desktop קורא, לוחץ, מקליד, מוריד הקלטות ומחלץ תמלילים. יש פס
   עם כפתור "עצור", וכל הגשה או מחיקה מחכה לאישור שלך.
 - **קישורים שימושיים:** אתרי הטכניון, דיקנט הסטודנטים (מילואים, מלגות, מעונות, ייעוץ, נגישות), וקישורים למשרתי
   מילואים ולנכי צה"ל: אתר המילואים, כל זכות, בהצדעה, חבר, ארגון נכי צה"ל, אגף השיקום, האגף לחיילים משוחררים
-  ויהלומים לחיים.
+  ויהלומים לחיים. וגם הטבות לסטודנטים (GitHub, JetBrains, אופיס, Apple Music, iDigital ועוד) וקישורים לעצלנים: וולט,
+  נטפליקס, Friv ואתרי אופנה.
 - **כל מה שהיה ב־Technion++:** התחברות אוטומטית, מטלות קרובות והארגונית, שדרוגי פנופטו, מחשבון ממוצע, אוטובוסים ועוד.
 - **עיצוב חדש** בהיר וכהה, ומצב כהה לכל אתרי הטכניון.
 
 **התקנה:** מורידים את הקובץ מ־Releases ופותחים אותו לתיקייה. נכנסים ל־`chrome://extensions`, מפעילים Developer mode,
 לוחצים Load unpacked ובוחרים את התיקייה.
 
-**תרומה:** התוסף חינמי. מי שרוצה להגיד תודה מוזמן לתרום ישירות ל[ארגון נכי צה"ל](https://yedidim-inz.org.il/donate/) או
-ל[פורום יהלומי קרב](https://diamonds4life.co.il/donations/).
+**☕ תמיכה (לא חובה):** התוסף חינמי ותרומה לא פותחת שום דבר. מי שרוצה יכול להשאיר תמיכה חד־פעמית דרך PayPal מדף "אודות". התשלום מתבצע באתר PayPal.
 
 התוסף אינו קשור לטכניון. קוד פתוח ברישיון GPL-3.0, מבוסס על Technion++.
 
