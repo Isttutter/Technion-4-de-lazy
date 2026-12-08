@@ -3,6 +3,7 @@
 // Nothing is uploaded or stored anywhere — frames are drawn in the browser and leave only when the user sends to AI.
 import {type AttachFile, type Provider, RTL_RULES, copyText, openAIWithFiles, sendToAI} from "./ai_shared";
 import {resolveTheme} from "./utils";
+import {hideNext, showNext} from "./next_step";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const settings = (await chrome.storage.local.get({ai_provider: "claude", ai_hebrew_rtl: true, theme: "auto"})) as {
@@ -146,11 +147,11 @@ const PRESETS: [string, string][] = [
 	],
 	[
 		"🌐 אתר לימוד",
-		"בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד מההרצאה המצולמת הזו: נושאים לפי סדר, נוסחאות עם KaTeX, דוגמאות פתורות, ובוחן קצר בסוף עם בדיקת תשובות.",
+		`בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד מההרצאה המצולמת הזו: נושאים לפי סדר, נוסחאות עם KaTeX, דוגמאות פתורות, ובוחן קצר בסוף עם בדיקת תשובות.\n\n${__MATH_RULES__}`,
 	],
 ];
 
-async function send(instruction: string) {
+async function send(instruction: string): Promise<boolean> {
 	const prompt =
 		`${instruction}${settings.ai_hebrew_rtl ? `\n\n${RTL_RULES}` : ""}` +
 		(transcript ? `\n\n---\nתמלול ההרצאה:\n${transcript.slice(0, 50000)}` : "");
@@ -161,19 +162,30 @@ async function send(instruction: string) {
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${settings.ai_provider === "claude" ? "Claude" : "ChatGPT"} ומצרף ${frames.length} תמונות…`);
-		return;
+		return true;
 	}
 	await copyText(prompt);
 	const r = await sendToAI(prompt, settings.ai_provider);
 	msg(r.ok ? "✓ ההוראה הועתקה. צרף ב־AI את התמונות שתשמור, או השתמש ב־Claude/ChatGPT לצירוף אוטומטי." : r.msg, !r.ok);
+	return r.ok;
 }
 
-for (const [label, instruction] of PRESETS) {
+const presetButtons: HTMLButtonElement[] = [];
+PRESETS.forEach(([label, instruction], i) => {
 	const b = document.createElement("button");
 	b.textContent = label;
-	b.addEventListener("click", () => void send(instruction));
+	b.addEventListener("click", async () => {
+		hideNext();
+		// Next: the following preset (summary → cards → exam …). Only focused; the student decides to send it.
+		const nb = presetButtons[i + 1];
+		if ((await send(instruction)) && nb)
+			showNext(`אחרי שתעבור על התשובה ב־AI: ${nb.textContent}.`, [
+				{label: `מעבר ל״${nb.textContent}״`, run: () => nb.focus()},
+			]);
+	});
+	presetButtons.push(b);
 	$("presets").appendChild(b);
-}
+});
 
 async function handle(file: File) {
 	if (/^video\//.test(file.type) || /\.(mp4|webm|mkv|mov|m4v|ogg)$/i.test(file.name)) {

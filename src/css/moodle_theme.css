@@ -432,6 +432,15 @@
 			background: var(--mt-accent-soft) !important;
 		}
 
+		/* Phones: a wide table (bold headers make it wider) scrolls on its own instead of the whole page. */
+		@media (max-width: 600px) {
+			& :is(table.generaltable, table.table, table.flexible, table.user-grade) {
+				display: block;
+				max-width: 100%;
+				overflow-x: auto;
+			}
+		}
+
 		/* ---------- alerts, notices, empty states ---------- */
 		& .alert {
 			border: 1px solid var(--mt-line) !important;

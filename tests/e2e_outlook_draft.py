@@ -79,6 +79,7 @@ async def configured(p):
             body = {"id": MID, "subject": "שאלה על תרגיל 3",
                     "from": {"emailAddress": {"name": "Test Lecturer", "address": "lecturer@example.test"}},
                     "toRecipients": [{"emailAddress": {"name": "Student", "address": "student@example.test"}}],
+                    "ccRecipients": [{"emailAddress": {"name": "Test TA", "address": "ta@example.test"}}],
                     "receivedDateTime": "2026-12-01T10:00:00Z",
                     "body": {"contentType": "text", "content": "שלום,\n<img src=x onerror=window.__pwned=1> מתי ההגשה?"},
                     "webLink": "https://outlook.office.com/mail/inbox/id/x"}
@@ -112,6 +113,14 @@ async def configured(p):
         await pg.wait_for_timeout(100)
     ok("C5_message_shown_as_text", await pg.evaluate("!window.__pwned && !document.querySelector('#msg_body img')"))
     ok("C6_from_shown", "lecturer@example.test" in await pg.text_content("#msg_from"))
+    # Next step: another recipient (the TA) -> reply-all is suggested, but "reply" stays selected until the user picks.
+    nxt = await pg.text_content("#tsk-next") if await pg.is_visible("#tsk-next") else ""
+    mode = await pg.evaluate("document.querySelector('input[name=mode]:checked').value")
+    ok("C6b_next_suggests_reply_all_without_choosing", "תשובה לכולם" in nxt and mode == "reply", [nxt[:90], mode])
+    await pg.keyboard.press("Tab")
+    await pg.focus("#tsk-next button.sl-btn")
+    await pg.keyboard.press("Escape")
+    ok("C6c_next_dismissed_with_escape", not await pg.is_visible("#tsk-next"))
     # Edit, review, then create.
     draft = "שלום,\nההגשה ביום חמישי?\nתודה,\nסטודנט"
     await pg.fill("#body", draft)
@@ -129,11 +138,17 @@ async def configured(p):
     ok("C10_draft_is_edited_text", sent.get("message", {}).get("body", {}).get("content") == draft + "\n(נערך)")
     ok("C11_open_draft_link", (await pg.get_attribute("#open_draft", "href") or "").startswith("https://outlook.office.com/"))
     ok("C12_no_send_endpoint", not sends, sends)
+    nxt = await pg.text_content("#tsk-next") if await pg.is_visible("#tsk-next") else ""
+    ok("C12b_next_after_save_never_sends", "טיוטה נוספת" in nxt and "לא ישלח" in nxt, nxt[:120])
     # AI help shows exactly what would be shared before anything is sent.
     await pg.evaluate("document.getElementById('compose_box').hidden=false; document.getElementById('ai_box').open=true")
     await pg.wait_for_timeout(100)
     prompt = await pg.input_value("#ai_prompt")
     ok("C13_ai_prompt_preview", "מתי ההגשה" in prompt and "Claude" in await pg.text_content("#ai_name"))
+    await pg.click("#tsk-next button:has-text('טיוטה נוספת')")
+    await pg.wait_for_timeout(100)
+    ok("C12c_another_draft_starts_over", not await pg.is_visible("#compose_box") and await pg.is_visible("#pick_box")
+       and len([1 for m, _, _ in graph if m == "POST"]) == 1)
     # Disconnect removes the session.
     await pg.click("#disconnect")
     await pg.wait_for_timeout(400)

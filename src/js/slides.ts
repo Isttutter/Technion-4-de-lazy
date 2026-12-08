@@ -13,6 +13,7 @@ const EXT: Record<Extracted["kind"], string> = {
 	image: "png",
 };
 import {resolveTheme} from "./utils";
+import {hideNext, showNext} from "./next_step";
 
 const MAX_CHARS = 60000;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -101,7 +102,7 @@ const PRESETS: Preset[] = [
 		id: "site",
 		label: () => "🌐 אתר לימוד",
 		prompt: () =>
-			"בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד מהחומר: ניווט לפי נושאים, נוסחאות עם KaTeX, דוגמאות פתורות, תרשים או סימולציה אחת שמסבירה את הרעיון המרכזי, ובוחן קצר בסוף עם בדיקת תשובות.",
+			`בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד מהחומר: ניווט לפי נושאים, נוסחאות עם KaTeX, דוגמאות פתורות, תרשים או סימולציה אחת שמסבירה את הרעיון המרכזי, ובוחן קצר בסוף עם בדיקת תשובות.\n\n${__MATH_RULES__}`,
 	},
 	{
 		id: "video",
@@ -173,6 +174,8 @@ function showWork(ex: Extracted, name: string) {
 	const box = $("presets");
 	box.textContent = "";
 	firstPrompt = "";
+	hideNext();
+	const buttons = new Map<string, HTMLButtonElement>();
 	for (const id of order) {
 		const p = PRESETS.find((x) => x.id === id)!;
 		const prompt = p.prompt(w);
@@ -180,9 +183,17 @@ function showWork(ex: Extracted, name: string) {
 		const b = document.createElement("button");
 		b.textContent = p.label(w);
 		b.addEventListener("click", async () => {
-			if (fileMode) return sendFile(prompt);
-			await sendText(prompt);
+			hideNext();
+			const ok = fileMode ? await sendFile(prompt) : await sendText(prompt);
+			// Next: the following preset in this material's "most useful first" order. Only focused, never sent.
+			const next = order[order.indexOf(id) + 1];
+			const nb = next && buttons.get(next);
+			if (ok && nb)
+				showNext(`אחרי שתעבור על התשובה ב־AI: ${nb.textContent}.`, [
+					{label: `מעבר ל״${nb.textContent}״`, run: () => nb.focus()},
+				]);
 		});
+		buttons.set(id, b);
 		box.appendChild(b);
 	}
 	$("work-title").textContent = fileMode ? "מה לעשות עם החומר? (הקובץ יישלח כמו שהוא)" : "מה לעשות עם החומר?";
@@ -237,8 +248,8 @@ function downloadOriginal(): string {
 
 /** Sends the file itself: opens Claude/ChatGPT with the instruction and attaches the file there automatically.
  * Other AIs (or if attaching fails) get a download + "drag it in". */
-async function sendFile(instruction: string) {
-	if (!fileBuf || !extracted) return;
+async function sendFile(instruction: string): Promise<boolean> {
+	if (!fileBuf || !extracted) return false;
 	const prompt =
 		`${instruction}${settings.ai_hebrew_rtl ? `\n\n${RTL_RULES}` : ""}\n\n` +
 		`הקובץ "${title}" (${WHAT[extracted.kind].what}) מצורף. חלק גדול ממנו שמור כתמונות, אז קרא אותו ישירות — כולל הטקסט שבתוך התמונות, כתב יד, הנוסחאות והתרשימים. אם חלק לא קריא, אמור זאת.`;
@@ -272,19 +283,20 @@ async function sendFile(instruction: string) {
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${provider === "claude" ? "Claude" : "ChatGPT"} עם ההוראה ומצרף לשם את "${fname}"…`);
-		return;
+		return true;
 	}
 	const name = downloadOriginal();
 	const r = await sendToAI(prompt, provider);
 	msg(r.ok ? `✓ הקובץ "${name}" ירד לתיקיית ההורדות וההוראה הועתקה. גרור את הקובץ לחלון הצ'אט ושלח.` : r.msg, !r.ok);
+	return r.ok;
 }
 
 /** Sends the extracted TEXT to the AI. For Claude/ChatGPT the whole text rides along as an attached .txt file, so
  * it reaches the chat on one click however long it is (a long lecture overflows the URL and would otherwise only
  * land on the clipboard). Other AIs, which we can't auto-attach to, get the full prompt copied + the .txt
  * downloaded to drag in. */
-async function sendText(instruction: string) {
-	if (!extracted) return;
+async function sendText(instruction: string): Promise<boolean> {
+	if (!extracted) return false;
 	const {what, part} = WHAT[extracted.kind];
 	const rtl = settings.ai_hebrew_rtl ? `\n\n${RTL_RULES}` : "";
 	const shortInstruction =
@@ -301,12 +313,13 @@ async function sendText(instruction: string) {
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${provider === "claude" ? "Claude" : "ChatGPT"} עם ההוראה ומצרף את קובץ הטקסט…`);
-		return;
+		return true;
 	}
 	// Gemini / Perplexity / copy: no auto-attach — download the .txt and send the full prompt (prefilled or copied).
 	saveTxt();
 	const r = await sendToAI(buildPrompt(instruction), provider);
 	msg(r.ok ? `${r.msg}. בנוסף קובץ הטקסט ירד להורדות — אפשר לגרור אותו לצ'אט במקום להדביק.` : r.msg, !r.ok);
+	return r.ok;
 }
 
 $("copy").addEventListener("click", async () => {

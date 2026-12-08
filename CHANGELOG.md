@@ -18,6 +18,22 @@
   previous student's session, and a silent re-sign-in as someone else ends the session. New owner-only tool
   `scripts/register-outlook-app.sh` (Azure CLI) creates or updates the registration without secrets or `Mail.Send`.
   `npm run release:chrome` now refuses to package while the client ID is missing.
+- **Fixed: formulas in AI-built study sites showed as red raw LaTeX** (e.g. a callout reading
+  `\vec r(t)=\vec V t+\vec r\,′(t),\qquad …` in red while the equation below rendered fine). Every "build a study
+  site" prompt (course, slides, Panopto, lecture video, page AI helper) now gives the AI fixed formula rules and the
+  exact `<head>` tags: KaTeX 0.19.1 from jsDelivr pinned with Subresource Integrity, plus a small renderer
+  (`src/math/render-math.js`) that renders `\( \)`, `\[ \]`, `$$ $$` and boxes holding bare TeX, normalises
+  Unicode primes and thin spaces before primes, keeps math left-to-right inside Hebrew, renders quiz answers added
+  later, and on a real error shows the formula's source as readable, non-red text with the reason. The extension
+  itself loads nothing remote.
+- **New: a "next step" after finished actions.** After connecting Outlook, reading an email (reply vs. reply-all,
+  judged only from the recipients), saving a draft, downloading course files or a course pack, sending a study
+  preset to the AI (slides, lecture video, Panopto) or downloading a transcript, one short suggestion with a button
+  appears. The button only focuses or opens the next control; nothing is sent, saved or shared until you press that
+  control. Errors get a recovery step (reconnect, choose another email, ask Technion to approve the app). Dismiss
+  with ✕ or Escape; announced to screen readers.
+- **Fixed (Moodle theme):** on phones, wide Moodle tables pushed the whole page sideways (the theme's bold headers
+  made them wider). They now scroll inside themselves.
 - **Build:** the CheeseFork histogram script is taken from the copy in `src/lib/` instead of being downloaded from
   GitHub on every build, so a build from the same source gives the same files.
 - **Release tooling:** `npm run release:chrome` builds and checks a Chrome Web Store zip
@@ -27,7 +43,8 @@
 - Docs: `docs/OUTLOOK_SETUP.md`, `docs/CHROME_WEB_STORE_RELEASE.md`, `docs/GITHUB_RELEASE.md`.
 - Tests: `tests/unit/outlook_graph.test.ts` (consent, PKCE/state/nonce, explicit read, edit-before-create, expiry,
   revocation, disconnect, and that no send endpoint or scope can be used) and `tests/e2e_outlook_draft.py` (the page
-  against a fake Graph, plus the unconfigured build).
+  against a fake Graph, plus the unconfigured build). `tests/unit/math_rules.test.ts` and `tests/e2e_math.py` (the
+  bug report's callout, mixed Hebrew/LaTeX, broken TeX, math added later, offline fallback).
 
 ## 1.12.15
 

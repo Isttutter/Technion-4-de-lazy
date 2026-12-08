@@ -210,3 +210,5 @@ declare const __BRAND__: {
 
 /** Outlook drafts app registration, injected at build time from config/outlook.json (see docs/OUTLOOK_SETUP.md). */
 declare const __OUTLOOK__: {clientId: string; tenant: string};
+/** Formula-writing rules and KaTeX head tags appended to every "build a study site" prompt. */
+declare const __MATH_RULES__: string;

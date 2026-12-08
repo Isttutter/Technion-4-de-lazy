@@ -16,6 +16,7 @@ import {
 } from "./outlook_graph";
 import {type Provider, RTL_RULES, sendToAI} from "./ai_shared";
 import {resolveTheme} from "./utils";
+import {hideNext, showNext} from "./next_step";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const {theme, ai_provider} = (await chrome.storage.local.get({theme: "auto", ai_provider: "claude"})) as {
@@ -101,6 +102,24 @@ function explain(e: unknown): string {
 	return `משהו השתבש: ${s.slice(0, 200)}`;
 }
 
+/** After an error: one way forward, or nothing when there's no useful action (e.g. waiting for admin consent). */
+function suggestRecovery(e: unknown) {
+	const s = e instanceof Error ? e.message : String(e);
+	const reconnect = {label: "התחברות מחדש", run: () => $("connect").click()};
+	if (e instanceof WrongTenantError || /AADSTS50020|AADSTS700016|wrong_tenant/i.test(s))
+		return showNext("להתחבר שוב, והפעם לבחור בחלון של Microsoft את חשבון הטכניון שלכם.", [reconnect]);
+	if (e instanceof ReconnectError) return showNext("להתחבר שוב עם החשבון שלכם.", [reconnect]);
+	if (e instanceof GraphError && e.status === 404)
+		return showNext("לבחור מייל אחר מהרשימה.", [
+			{label: "הצג מיילים אחרונים", run: () => $("list_recent").click()},
+		]);
+	if (/AADSTS65001|AADSTS90094|consent_required|admin/i.test(s))
+		return showNext(
+			'לבקש מהתמיכה של הטכניון לאשר את האפליקציה. עד אז אפשר לנסח תשובה עם כפתור "✨ נסח תשובה" ב-Outlook ולשמור אותה ידנית.'
+		);
+	hideNext();
+}
+
 /* ---------------- connection ---------------- */
 
 async function renderConnection() {
@@ -142,9 +161,20 @@ $("connect").addEventListener("click", async () => {
 		$("connect").setAttribute("disabled", "");
 		msg("נפתח חלון ההתחברות של Microsoft…");
 		const a = await getClient().connect();
-		msg(`✓ מחובר כ-${a.email}. עכשיו בחרו מייל או כתבו מייל חדש.`);
+		msg(`✓ מחובר כ-${a.email}.`);
+		showNext(
+			openMessageId
+				? "לקרוא את המייל שפתוח עכשיו ב-Outlook, או לבחור מייל אחר מהרשימה."
+				: "לבחור מייל שתרצו לענות עליו, או לכתוב מייל חדש.",
+			[
+				...(openMessageId ? [{label: "קרא את המייל הפתוח", run: () => $("read_open").click()}] : []),
+				{label: "הצג מיילים אחרונים", run: () => $("list_recent").click()},
+				{label: "מייל חדש", run: () => $("new_mail").click()},
+			]
+		);
 	} catch (e) {
 		msg(explain(e), true);
+		suggestRecovery(e);
 	} finally {
 		$("connect").removeAttribute("disabled");
 		await renderConnection();
@@ -161,6 +191,7 @@ $("disconnect").addEventListener("click", async () => {
 	await chrome.permissions.remove({permissions: ["identity"], origins: [GRAPH_ORIGIN]}).catch(() => false);
 	client = null;
 	$("recent_list").replaceChildren();
+	hideNext();
 	msg("נותקת. מפתחות הגישה והחשבון נמחקו מהמכשיר הזה.");
 	await renderConnection();
 });
@@ -171,6 +202,7 @@ async function guarded<T>(fn: () => Promise<T>): Promise<T | undefined> {
 	} catch (e) {
 		msg(explain(e), true);
 		if (e instanceof ReconnectError) await renderConnection();
+		suggestRecovery(e);
 		return undefined;
 	}
 }
@@ -195,6 +227,7 @@ async function readMessage(id: string) {
 	$("msg_box").hidden = false;
 	setMode("reply");
 	msg("✓ זה המייל שנקרא. בדקו שזה הנכון, ואז כתבו את הטיוטה.");
+	suggestReplyKind(m);
 }
 
 $("read_open").addEventListener("click", () => readMessage(openMessageId));
@@ -221,11 +254,29 @@ $("list_recent").addEventListener("click", async () => {
 	msg(list.length ? `✓ ${list.length} מיילים. בחרו אחד כדי לקרוא אותו.` : "תיבת הדואר הנכנס ריקה.");
 });
 $("new_mail").addEventListener("click", () => {
+	hideNext();
 	current = null;
 	$("msg_box").hidden = true;
 	setMode("new");
 	$("to").focus();
 });
+
+/** Reply or reply-all, from the recipients only (never from the content). */
+async function suggestReplyKind(m: Message) {
+	const me = ((await store.getAccount())?.email ?? "").toLowerCase();
+	const sender = m.from.address.toLowerCase();
+	const others = [...m.to, ...m.cc].filter((p) => {
+		const a = p.address.toLowerCase();
+		return a && a !== me && a !== sender;
+	});
+	const write = {label: "לכתיבת התשובה", run: () => $("body").focus()};
+	if (others.length)
+		showNext(
+			`במייל יש עוד ${others.length === 1 ? "נמען אחד" : `${others.length} נמענים`} מלבדך ומלבד השולח. אם התשובה נוגעת לכולם, בחרו "תשובה לכולם"; אחרת "תשובה לשולח" (מסומן).`,
+			[{label: "תשובה לכולם", run: () => (setMode("replyAll"), $("body").focus())}, write]
+		);
+	else showNext(`רק את/ה והשולח במייל, אז "תשובה לשולח" מתאימה. כתבו את התשובה ובדקו אותה לפני השמירה.`, [write]);
+}
 
 /* ---------------- composing ---------------- */
 
@@ -341,6 +392,7 @@ $("review").addEventListener("click", () => {
 	$("compose_box").hidden = true;
 	$("review_box").hidden = false;
 	$("result_box").hidden = true;
+	hideNext();
 	msg("");
 	$("create").focus();
 });
@@ -371,7 +423,23 @@ $("create").addEventListener("click", async () => {
 	msg(
 		`✓ הטיוטה נשמרה בתיקיית "טיוטות". היא לא נשלחה.${r.webLink ? "" : " פתחו את Outlook ← טיוטות כדי לראות אותה."}`
 	);
+	showNext(
+		r.webLink
+			? "לפתוח את הטיוטה ב-Outlook, לבדוק אותה ולשלוח משם בעצמכם כשתרצו. התוסף לא ישלח אותה."
+			: "לפתוח את Outlook ← טיוטות, לבדוק את הטיוטה ולשלוח משם בעצמכם כשתרצו.",
+		[{label: "טיוטה נוספת", run: startOver}]
+	);
 	if (r.webLink) link.focus();
 });
+
+/** Back to choosing an email; the saved draft stays in Outlook. */
+function startOver() {
+	current = null;
+	for (const id of ["msg_box", "compose_box", "review_box"]) $(id).hidden = true;
+	$("result_box").hidden = true;
+	$<HTMLTextAreaElement>("body").value = "";
+	msg("");
+	$("list_recent").focus();
+}
 
 await renderConnection();

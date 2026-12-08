@@ -12,6 +12,7 @@ import {
 import {extractText, fetchFile, isTechnionUrl, sniffKind} from "./office_text";
 import {type Session, embedUrl, folderSessions, sessionTranscript, viewerUrl} from "./panopto_api";
 import {resolveTheme, safePathPart} from "./utils";
+import {hideNext, showNext} from "./next_step";
 
 type Item = {kind: "file" | "folder" | "panopto"; url: string; name: string; section: string};
 type Course = {title: string; url: string; items: Item[]; folders: {id: string; label: string}[]};
@@ -218,6 +219,45 @@ async function downloadAll() {
 	msg(
 		`✓ ${ok} פריטים ירדו לתיקייה "${root}" בתיקיית ההורדות.${withVideos ? " סרטונים גדולים ממשיכים לרדת ברקע." : ""}`
 	);
+	if (ok) suggestAfter("files");
+}
+
+/** One study step after each finished action. AI actions are only focused here: the student presses them. */
+const goTo = (id: string, label: string) => ({
+	label,
+	run: () => {
+		$(id).scrollIntoView({block: "center"});
+		$(id).focus();
+	},
+});
+function suggestAfter(done: "files" | "pack" | "summary" | "plan" | "site") {
+	const examDate = ($("exam_date") as HTMLInputElement).value;
+	switch (done) {
+		case "files":
+			return showNext("הקבצים אצלך. כדי ללמוד מהם מהר, אפשר לבקש סיכום של כל החומר מה־AI שבחרת.", [
+				goTo("summarize", "מעבר ל״סיכום של כל החומר״"),
+			]);
+		case "pack":
+			return showNext("ב־NotebookLM: מחברת חדשה ← העלאת החבילה ← Studio, ושם סקירה קולית, סרטון או כרטיסיות.", [
+				{label: "פתיחת NotebookLM", href: "https://notebooklm.google.com/"},
+			]);
+		case "summary":
+			return showNext(
+				examDate
+					? "אחרי שתקרא את הסיכום: תוכנית למידה עד המבחן, לפי התאריך שבחרת."
+					: "אחרי שתקרא את הסיכום: בחר את תאריך המבחן ובנה תוכנית למידה עד אליו.",
+				[examDate ? goTo("plan", "מעבר ל״תוכנית למידה״") : goTo("exam_date", "בחירת תאריך מבחן")]
+			);
+		case "plan":
+			return showNext("כדי לתרגל לפי התוכנית: אתר לימוד עם כרטיסיות, בחנים ומבחן מסכם.", [
+				goTo("build", "מעבר ל״אתר לימוד מלא״"),
+			]);
+		case "site":
+			return showNext(
+				"כשהאתר מוכן בצ'אט, שמור אותו כקובץ HTML ופתח אותו בדפדפן. אפשר גם להוריד את הקבצים ללימוד בלי רשת.",
+				[goTo("dl", "מעבר ל״הורד את כל הקבצים״")]
+			);
+	}
 }
 
 /* ---------- course pack ---------- */
@@ -369,12 +409,15 @@ const SITE_PROMPT = (title: string, attached: number) =>
 3. תרגול: כרטיסיות לחזרה ובוחן אמריקאי עם בדיקה והסבר בכל מודול, ומבחן מסכם לכל הקורס בסגנון מבחן בטכניון.
 4. אתר נוח: ניווט צדדי, חיפוש בכל התוכן, סימון "סיימתי" ומעקב התקדמות (localStorage), מצב כהה, מותאם לנייד.
 5. אל תמציא חומר שלא מופיע בחבילה. אם משהו חסר או לא קריא — כתוב זאת במקום המתאים.
-6. אם החומר ארוך מדי לתשובה אחת: בנה את מבנה האתר המלא ואת 3 המודולים הראשונים, ושאל אם להמשיך למודולים הבאים.`;
+6. אם החומר ארוך מדי לתשובה אחת: בנה את מבנה האתר המלא ואת 3 המודולים הראשונים, ושאל אם להמשיך למודולים הבאים.
+
+${__MATH_RULES__}`;
 
 async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site") {
 	if (busy || !course) return;
 	lock(true);
 	try {
+		hideNext();
 		msg("אוסף טקסט מהקבצים ותמלילים מההקלטות… זה יכול לקחת כמה דקות בקורס גדול.");
 		const pack = await buildPack();
 		const packName = `${safe(course.title)} - course-pack.md`;
@@ -391,6 +434,7 @@ async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site")
 					pack.attach.length ? " ואת המצגות שירדו" : ""
 				} ← Studio (Video Overview, Audio Overview, כרטיסיות ובוחן).`
 			);
+			suggestAfter("pack");
 			return;
 		}
 		const prompt = `${(kind === "site" ? SITE_PROMPT : kind === "plan" ? PLAN_PROMPT : SUMMARY_PROMPT)(course.title, pack.attach.length)}${settings.ai_hebrew_rtl ? `\n\n${RTL_RULES}` : ""}`;
@@ -411,6 +455,7 @@ async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site")
 			)
 		);
 		if (opened) {
+			suggestAfter(kind);
 			msg(
 				`✓ פתחתי את ${settings.ai_provider === "claude" ? "Claude" : "ChatGPT"} ומצרף את חבילת הקורס${
 					pack.attach.length ? ` ועוד ${pack.attach.length} קבצים` : ""
@@ -420,6 +465,7 @@ async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site")
 			downloadBlob(pack.md, packName, "text/markdown;charset=utf-8");
 			const r = await sendToAI(prompt, settings.ai_provider);
 			msg(r.ok ? "✓ החבילה ירדה וההוראה הועתקה. העלה את החבילה לצ'אט ושלח." : r.msg, !r.ok);
+			if (r.ok) suggestAfter(kind);
 		}
 	} finally {
 		lock(false);

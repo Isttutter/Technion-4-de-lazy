@@ -38,6 +38,7 @@
 		"globals": "^17.14.0",
 		"html-minifier-next": "^9.1.2",
 		"jiti": "^2.7.0",
+		"katex": "0.19.1",
 		"lightningcss": "^1.33.0",
 		"pdfjs-dist": "^6.5.438",
 		"prettier": "^3.9.10",

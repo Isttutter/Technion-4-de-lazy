@@ -52,6 +52,23 @@ only on that service's own button, with white or dark text that passes 4.5:1.
 - **Notes** (`.sl-note`, `.tsk-links-note`): muted 11.5–13px text for terms, privacy and "last checked" dates.
 - **Support card:** optional and low-key. It is visually quieter than any study feature, and its text always says
   donations unlock nothing.
+- **Next step** (`.tsk-next`, `src/js/next_step.ts`; `.nx` in the Panopto panel): after a finished workflow, one
+  sentence and at most three buttons, accent-soft background with an accent inline-start edge, ✕ and Escape to
+  dismiss, `role="status"`. A button only focuses, opens or fills; the real control still does the work. Never after
+  trivial toggles, never suggests sending email, never guesses about the student. Coverage:
+
+    | Finished action                         | Next step offered                                            |
+    | --------------------------------------- | ------------------------------------------------------------ |
+    | Outlook connected                       | read the open email / list recent / new email                |
+    | Email read                              | reply-all if there are other recipients, else reply; to text |
+    | Draft saved                             | open it in Outlook and send yourself; "another draft"        |
+    | Outlook error                           | reconnect / other email / ask Technion to approve the app    |
+    | Course files downloaded                 | summary of all material (focus only)                         |
+    | Course pack downloaded                  | open NotebookLM                                              |
+    | Course summary / plan / site sent to AI | plan (or pick exam date) → study site → download files       |
+    | Slides or video preset sent to AI       | the next preset in that material's order (focus only)        |
+    | Panopto transcript / preset             | summary, then the next preset (focus only)                   |
+
 - **Contact card:** Instagram and LinkedIn as plain links. It is separate from the donation card and is not
   addressed to any particular group of students.
 

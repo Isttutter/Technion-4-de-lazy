@@ -39,7 +39,9 @@ _Last updated: 8 December 2026_
 - **AI helper.** When — and only when — you click the "Ask AI" button (or press Alt+A), the text of the current page
   is copied to your clipboard and/or opened in the AI service you chose (Claude, ChatGPT, Gemini or Perplexity).
   That service handles it under its own privacy policy. 9-digit ID numbers are hidden by default before anything
-  leaves the page. You can turn the button off in the settings.
+  leaves the page. You can turn the button off in the settings. "Build a study site" prompts ask the AI to make a
+  page that loads the KaTeX math library from cdn.jsdelivr.net (one pinned version, integrity-checked); jsDelivr is
+  contacted only by that generated page, when you open it, never by the extension.
 - **"Let Claude control this tab".** Off until you share a tab. While a tab is shared, the extension connects only
   to the companion connector running on your own computer (127.0.0.1), protected by a pairing code you copy
   yourself. Claude (through Claude Desktop / Claude Code) can then read and act on that one tab, under Anthropic's

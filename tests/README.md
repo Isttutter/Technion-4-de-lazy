@@ -23,14 +23,23 @@ npm run test:e2e:build             # test build with a fake Outlook client id �
 python3 tests/e2e_outlook_draft.py # Outlook drafts page vs. a fake Microsoft Graph (+ the unconfigured dist/)
 python3 tests/e2e_downloads.py     # batch downloads keep going after a failed file
 python3 tests/e2e_control.py       # "let Claude control a tab" (needs node and bridge/node_modules: cd bridge && npm ci)
+python3 tests/e2e_panels.py        # keyboard/screen-reader basics of the in-page panels
+python3 tests/e2e_math.py          # formulas in AI-built study sites (needs node_modules/katex: npm ci)
 ```
 
 Branded Google Chrome (137+) ignores `--load-extension`, so point `CHROME` at Chrome for Testing or Chromium, e.g. the
 one Playwright downloads (`python3 -m playwright install chromium`). Each run uses a fresh temporary profile.
 
-Known: on macOS, `G_narrow_no_new_overflow` reports a few extra pixels of horizontal overflow at 420px with the theme
-on, because the theme's `system-ui` font renders the fixture's long, unbreakable e-mail address slightly wider. The
-fixture table already overflows without the theme (Moodle's own layout).
+`G_narrow_no_new_overflow` used to fail on macOS (bold theme headers made a fixture table wider at 420px); since
+1.13.0 wide tables scroll inside themselves on phones and it passes.
+
+## Math in AI-built study sites
+
+`tests/e2e_math.py` renders a Hebrew page like the bug report's (a green callout with `\vec … \qquad … \,′`) using
+the exact `<head>` tags from `src/math/math-rules.mjs`. The KaTeX CDN address is served from `node_modules/katex`
+(same pinned version), so the integrity hashes are checked too. No browser extension, no network.
+
+    CHROME=<Chrome for Testing> python3 tests/e2e_math.py
 
 ## Page audit
 

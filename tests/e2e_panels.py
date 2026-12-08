@@ -91,6 +91,12 @@ async def main():
         a2 = await open_btn.get_attribute("aria-expanded")
         st_role = await pv.locator("#tfdl-study-root").locator("#st").get_attribute("role")
         ok("F_study_panel_keyboard_and_status", a1 == "true" and a2 == "false" and st_role == "status", [a1, a2, st_role])
+        nx = pv.locator("#tfdl-study-root").locator("#nx")
+        nx_info = [await nx.get_attribute("role"), await nx.is_hidden(),
+                   await pv.locator("#tfdl-study-root").locator("#nx_x").get_attribute("aria-label"),
+                   await pv.locator("#tfdl-study-root").locator("#presets [data-key=summary]").count()]
+        ok("H_next_step_hint_hidden_until_action_and_labelled", nx_info[0] == "status" and nx_info[1] and nx_info[2]
+           and nx_info[3] == 1, nx_info)
 
         print(json.dumps(R, ensure_ascii=False, indent=1))
         print("PASSED", sum(v["pass"] for v in R.values()), "/", len(R))

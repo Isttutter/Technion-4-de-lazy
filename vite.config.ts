@@ -7,6 +7,7 @@ import {minify as minifyHTMLSVG} from "html-minifier-next";
 import {transform as minifyCSS} from "lightningcss";
 import {ZipArchive} from "archiver";
 import {outlookConfig} from "./scripts/outlook-config.mjs";
+import {mathRules} from "./src/math/math-rules.mjs";
 
 const brand = JSON.parse(fs.readFileSync(resolve(import.meta.dirname, "brand.json"), "utf8"));
 // Outlook drafts: the publisher's one shared app registration (public client id, no secret) and the tenant students
@@ -374,6 +375,8 @@ export default defineConfig(({mode}) => {
 			"window.IS_PRODUCTION": JSON.stringify(isProd),
 			"__BRAND__": JSON.stringify(brand),
 			"__OUTLOOK__": JSON.stringify(outlook),
+			// Formula rules + KaTeX/renderer tags for "build a study site" prompts (src/math/math-rules.mjs).
+			"__MATH_RULES__": JSON.stringify(mathRules()),
 		},
 		server: {
 			forwardConsole: !isProd,

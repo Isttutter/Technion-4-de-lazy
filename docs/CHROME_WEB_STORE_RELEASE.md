@@ -114,7 +114,9 @@ before uploading; don't upload edited or staged screenshots that show features t
 **Single purpose:** "Study helper for Technion students: signs in to Technion sites, gathers assignments and course
 material, and adds study tools to Technion, Panopto and Outlook web pages."
 
-**Remote code:** No. All code is in the package (pdf.js and the CheeseFork script are bundled, not fetched).
+**Remote code:** No. All code is in the package (pdf.js and the CheeseFork script are bundled, not fetched). The
+"build a study site" prompts contain a KaTeX `<script>` tag (jsDelivr, pinned, with `integrity`) as **text for the AI**
+to put in the HTML page it writes; the extension never loads or runs it.
 
 **Data collected** — the developer collects nothing (no servers, no analytics). The dashboard asks about data the
 extension _handles_; answer according to [PRIVACY.md](../PRIVACY.md):

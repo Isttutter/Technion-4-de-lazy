@@ -43,7 +43,7 @@
 		{
 			key: "site",
 			label: "🌐 אתר לימוד",
-			prompt: "בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד (עברית, RTL) מההרצאה הזו: ניווט לפי נושאים, נוסחאות עם KaTeX, דוגמאות פתורות, סימולציה או תרשים אחד שמסביר את הרעיון המרכזי, ובוחן קצר בסוף עם בדיקת תשובות.",
+			prompt: `בנה אתר לימוד אינטראקטיבי בקובץ HTML אחד (עברית, RTL) מההרצאה הזו: ניווט לפי נושאים, נוסחאות עם KaTeX, דוגמאות פתורות, סימולציה או תרשים אחד שמסביר את הרעיון המרכזי, ובוחן קצר בסוף עם בדיקת תשובות.\n\n${__MATH_RULES__}`,
 		},
 		{
 			key: "cards",
@@ -260,6 +260,9 @@ button.p{background:var(--a);color:#fff}button.p:hover{background:var(--ah);filt
 hr{border:0;border-top:1px solid var(--d);margin:10px 0}
 .help{background:var(--s2);border-radius:8px;padding:10px;font-size:12px;line-height:1.6;display:none}
 .help.show{display:block}
+.nx{position:relative;background:var(--soft);border-inline-start:3px solid var(--a);border-radius:8px;padding:8px 10px;padding-inline-end:30px;margin:0 0 8px;font-size:12px;line-height:1.5}
+.nx[hidden]{display:none}.nx .b{margin-top:6px}
+.nx-x{position:absolute;inset-block-start:4px;inset-inline-end:4px;border:0;background:none;color:var(--m);cursor:pointer;font-size:13px;width:24px;height:24px;border-radius:50%}
 code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6px;margin:2px 0;direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
 </style>
 <div class="wrap">
@@ -271,6 +274,7 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
    <button class="b" id="dl_txt">📝 הורד תמליל</button>
   </div>
   <div class="st" id="st" role="status" aria-live="polite"></div>
+  <div class="nx" id="nx" role="status" aria-live="polite" hidden><button class="nx-x" id="nx_x" type="button" aria-label="סגירת ההצעה">✕</button><b>הצעד הבא: </b><span id="nx_t"></span><br><button class="b" id="nx_go" type="button"></button></div>
   <hr>
   <h4>ללמוד עם AI</h4>
   <div class="row"><button class="b p full" id="now">📸 הסבר לי מה רואים עכשיו</button></div>
@@ -291,6 +295,33 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 		st.textContent = msg;
 		st.className = `st ${kind}`;
 	};
+	// One optional next step after a finished action. The button only focuses the suggested control: nothing is sent
+	// or downloaded until the student presses that control itself.
+	let nextTarget: HTMLElement | null = null;
+	const hideNext = () => {
+		$("nx").hidden = true;
+		nextTarget = null;
+	};
+	const showNext = (text: string, target: HTMLElement | null | undefined) => {
+		if (!target) return hideNext();
+		nextTarget = target;
+		$("nx_t").textContent = text;
+		$("nx_go").textContent = `מעבר ל״${target.textContent ?? ""}״`;
+		$("nx").hidden = false;
+	};
+	$("nx_x").addEventListener("click", hideNext);
+	$("nx").addEventListener("keydown", (e) => {
+		if ((e as KeyboardEvent).key === "Escape") {
+			e.stopPropagation();
+			hideNext();
+		}
+	});
+	$("nx_go").addEventListener("click", () => {
+		const t = nextTarget;
+		hideNext();
+		t?.focus();
+	});
+	const presetButton = (key: string) => $("presets").querySelector<HTMLElement>(`[data-key="${key}"]`);
 	const showHelp = (html: string) => {
 		help.innerHTML = html;
 		help.classList.add("show");
@@ -496,13 +527,16 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 		const text = await transcriptOrExplain();
 		if (!text) return;
 		saveFile(`${safeName(lectureTitle())} - תמליל.txt`, text);
+		showNext("התמליל אצלך. סיכום מסודר של ההרצאה עם AI חוסך את הקריאה של כולו.", presetButton("summary"));
 	});
 
 	for (const p of PRESETS) {
 		const b = document.createElement("button");
 		b.className = "b";
 		b.textContent = p.label;
+		b.dataset.key = p.key;
 		b.addEventListener("click", async () => {
+			hideNext();
 			const ready = await transcriptOrExplain();
 			if (!ready || !cached) return;
 			const title = lectureTitle();
@@ -528,6 +562,10 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 				extra.length ? ", וגם תמונת מסך מהרגע שבו עצרתי" : ""
 			} — בססו את התשובה עליו ולא על ידע כללי.)${note}`;
 			await sendToAI(instruction, files);
+			// Next: the following preset (summary → study site → cards …), only focused.
+			const i = PRESETS.indexOf(p);
+			const n = PRESETS[i + 1];
+			if (n) showNext(`אחרי שתעבור על התשובה בצ'אט: ${n.label}.`, presetButton(n.key));
 		});
 		$("presets").appendChild(b);
 	}
