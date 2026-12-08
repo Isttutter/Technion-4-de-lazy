@@ -1,0 +1,21 @@
+:root {
+	/* Technion 4 de lazy palette (Meta blue) — also used by the UI injected into Moodle / Panopto */
+	--prim-dark: #0a3a8c;
+	--prim-cool: #0866ff;
+	--prim-cooler: #5ea2ff;
+	--prim-kot: #050505;
+
+	/* Secondary — light blue surfaces with dark text */
+	--sec-light: #e7f3ff;
+	--sec-norm: #c6defc;
+	--sec-dark: #0866ff;
+	--sec-darker: #0050d6;
+
+	/* Status colours */
+	--status-success: #31a24c;
+	--status-successer: #23843a;
+	--status-danger: #e41e3f;
+	--status-dangerer: #c2132f;
+	--status-warning: #fff7e0;
+	--status-warninger: #5f4100;
+}

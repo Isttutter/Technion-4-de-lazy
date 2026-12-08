@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+bridge/node_modules/
+
+# Build output (regenerate with npm run build / npm run release:chrome)
+dist/
+dist.zip
+source.zip
+.test-dist/
+release/
+bridge/server/
+bridge/*.mcpb
+technion-4-de-lazy-firefox.zip
+safari/
+*.tsbuildinfo
+
+# Local tool state
+.claude/settings.local.json
+.claude-flow/
+.DS_Store

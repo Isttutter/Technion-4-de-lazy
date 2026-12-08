@@ -1,0 +1,6 @@
+# Generated, vendored or third-party files: not formatted by this project.
+src/lib/
+package-lock.json
+bridge/package-lock.json
+.claude/
+.claude-flow/

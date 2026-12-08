@@ -1,0 +1,123 @@
+// Shared AI bits for extension pages (content scripts can't import, so ai_helper / panopto_study keep their own copies).
+
+export type Provider = "claude" | "chatgpt" | "gemini" | "perplexity" | "copy";
+
+export const AI_URL: Record<Provider, ((q: string) => string) | null> = {
+	claude: (q) => (q ? `https://claude.ai/new?q=${encodeURIComponent(q)}` : "https://claude.ai/new"),
+	chatgpt: (q) => (q ? `https://chatgpt.com/?q=${encodeURIComponent(q)}` : "https://chatgpt.com/"),
+	gemini: () => "https://gemini.google.com/app",
+	perplexity: (q) =>
+		q ? `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` : "https://www.perplexity.ai/",
+	copy: null,
+};
+
+/** Rules from the hebrew-rtl skill, so Hebrew documents the AI writes stay right-to-left. */
+export const RTL_RULES = `כללי עברית מימין לשמאל (חובה בכל מסמך, אתר או קובץ שתיצור):
+- HTML: <html dir="rtl" lang="he"> ו־text-align:right. עטוף כל מונח באנגלית, קוד, מספר או נוסחה בתוך טקסט עברי ב־<bdi> (או unicode-bidi:isolate). בלוקי קוד ונוסחאות מוצגות: direction:ltr.
+- Markdown: בראש הקובץ frontmatter עם cssclasses: [hebrew-rtl]. כל שורת טקסט, כותרת או רשימה שמתחילה באנגלית, במספר, ב־\`קוד\` או ב־**מודגש** — פתח בתו RLM (U+200F). בלי RLM בתוך בלוקי קוד וב־frontmatter.
+- טבלאות: העמודה הראשונה בצד ימין.
+- Word / Google Docs: כיוון פסקה מימין לשמאל.`;
+
+export const URL_PREFILL_MAX = 6000;
+/** Gemini's chat link can't be prefilled, so the prompt only reaches it through the clipboard. */
+export const canPrefill = (p: Provider) => p === "claude" || p === "chatgpt" || p === "perplexity";
+
+export async function copyText(text: string): Promise<boolean> {
+	try {
+		await navigator.clipboard.writeText(text);
+		return true;
+	} catch {
+		const ta = document.createElement("textarea");
+		ta.value = text;
+		ta.style.cssText = "position:fixed;top:-9999px;opacity:0";
+		document.body.appendChild(ta);
+		ta.select();
+		let ok = false;
+		try {
+			ok = document.execCommand("copy");
+		} catch {
+			/* ignore */
+		}
+		ta.remove();
+		return ok;
+	}
+}
+
+/** Copies the prompt and opens the chosen AI (prefilled when short enough). Returns a Hebrew status line. */
+export async function sendToAI(prompt: string, provider: Provider): Promise<{ok: boolean; msg: string}> {
+	const copied = await copyText(prompt);
+	const make = AI_URL[provider] ?? null;
+	if (!make) return {ok: copied, msg: copied ? "✓ הועתק — הדבק בכל צ'אט AI" : "ההעתקה נכשלה"};
+	const prefill = canPrefill(provider) && prompt.length <= URL_PREFILL_MAX;
+	window.open(make(prefill ? prompt : ""), "_blank", "noopener");
+	if (prefill) return {ok: true, msg: "✓ נפתח בצ'אט"};
+	return copied
+		? {
+				ok: true,
+				msg: canPrefill(provider)
+					? "✓ הטקסט ארוך, אז העתקתי אותו — הדבק (Ctrl/⌘+V) בצ'אט שנפתח ושלח"
+					: "✓ העתקתי את הטקסט — הדבק (Ctrl/⌘+V) בצ'אט שנפתח ושלח",
+			}
+		: {ok: false, msg: "ההעתקה נכשלה — העתק את הטקסט ידנית מלמטה"};
+}
+
+/* ---------- Sending files to Claude / ChatGPT ----------
+ * claude.ai and chatgpt.com can't receive a file through a link, so we open the chat tab with the prompt and the
+ * ai_attach.ts content script there asks this page for the files and attaches them to the chat box. */
+export type AttachFile = {name: string; mime: string; b64: string};
+// One entry per chat tab, so opening a second chat before the first has attached doesn't take its files away.
+const pendingAttach = new Map<number, {files: AttachFile[]; until: number; onDone: (ok: boolean) => void}>();
+let listening = false;
+
+export function toBase64(buf: ArrayBuffer): string {
+	const bytes = new Uint8Array(buf);
+	let s = "";
+	for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+	return btoa(s);
+}
+
+function listen() {
+	if (listening) return;
+	listening = true;
+	chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+		const tabId = sender.tab?.id;
+		const p = tabId === undefined ? undefined : pendingAttach.get(tabId);
+		if (tabId === undefined || !p) return;
+		if (Date.now() > p.until) {
+			pendingAttach.delete(tabId);
+			return;
+		}
+		if (message?.type === "tsk_attach_get") {
+			// Kept until the tab reports success, so a reload or a login redirect can still pick it up.
+			sendResponse({files: p.files});
+		} else if (message?.type === "tsk_attach_done") {
+			if (message.ok) pendingAttach.delete(tabId);
+			p.onDone(!!message.ok);
+		}
+	});
+}
+
+/** Opens Claude/ChatGPT with the prompt and attaches the files there. Returns false for AIs we can't attach to. */
+export async function openAIWithFiles(
+	prompt: string,
+	provider: Provider,
+	files: AttachFile[],
+	onDone: (ok: boolean) => void
+): Promise<boolean> {
+	if (provider !== "claude" && provider !== "chatgpt") return false;
+	listen();
+	await copyText(prompt);
+	const make = AI_URL[provider] as (q: string) => string;
+	const tab = await chrome.tabs.create({url: make(prompt.length <= URL_PREFILL_MAX ? prompt : "")});
+	if (tab.id !== undefined) pendingAttach.set(tab.id, {files, until: Date.now() + 180000, onDone});
+	return true;
+}
+
+export function downloadBlob(data: BlobPart, name: string, mime: string) {
+	const url = URL.createObjectURL(new Blob([data], {type: mime}));
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = name;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

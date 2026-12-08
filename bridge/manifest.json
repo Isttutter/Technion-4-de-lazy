@@ -1,0 +1,100 @@
+{
+	"manifest_version": "0.3",
+	"name": "technion-4-de-lazy",
+	"display_name": "Technion 4 de lazy",
+	"version": "1.2.0",
+	"description": "Let Claude control one Technion browser tab (Moodle, WebWork, Webcourse…) that you share from the Technion 4 de lazy extension.",
+	"long_description": "Pairs Claude with the Technion 4 de lazy browser extension. In the browser, open the page you want help with and click “🤖 Let Claude control this tab”. Claude can then read the page, click, type, choose options, scroll and navigate — only in that one tab, only on Technion sites, and you can stop it at any moment. Submitting, sending, uploading or deleting always asks you to confirm in the browser first.",
+	"author": {
+		"name": "Liad Simchony"
+	},
+	"license": "GPL-3.0-only",
+	"icon": "icon.png",
+	"keywords": ["technion", "moodle", "browser", "students"],
+	"server": {
+		"type": "node",
+		"entry_point": "server/index.js",
+		"mcp_config": {
+			"command": "node",
+			"args": ["${__dirname}/server/index.js"],
+			"env": {
+				"TFDL_TOKEN": "${user_config.pairing_code}",
+				"TFDL_PORT": "${user_config.port}"
+			}
+		}
+	},
+	"tools": [
+		{
+			"name": "get_tab_info",
+			"description": "URL and title of the tab you shared"
+		},
+		{
+			"name": "read_page",
+			"description": "Read the shared page with numbered elements"
+		},
+		{
+			"name": "click",
+			"description": "Click an element (risky clicks ask you first)"
+		},
+		{
+			"name": "type_text",
+			"description": "Type into a field"
+		},
+		{
+			"name": "select_option",
+			"description": "Choose a dropdown option"
+		},
+		{
+			"name": "set_checked",
+			"description": "Tick or untick a checkbox / radio"
+		},
+		{
+			"name": "scroll",
+			"description": "Scroll the page"
+		},
+		{
+			"name": "navigate",
+			"description": "Open a Technion URL in the shared tab"
+		},
+		{
+			"name": "go_back",
+			"description": "Go back one page"
+		},
+		{
+			"name": "get_lecture_transcript",
+			"description": "Transcript of the shared Panopto lecture"
+		},
+		{
+			"name": "download_lecture_video",
+			"description": "Download the shared Panopto lecture as MP4"
+		},
+		{
+			"name": "screenshot",
+			"description": "Screenshot the shared tab"
+		}
+	],
+	"user_config": {
+		"pairing_code": {
+			"type": "string",
+			"title": "Pairing code",
+			"description": "Copy it from the Technion 4 de lazy extension settings → “Let Claude control a tab”.",
+			"sensitive": true,
+			"required": true
+		},
+		"port": {
+			"type": "number",
+			"title": "Local port",
+			"description": "Leave as is unless you changed it in the extension too.",
+			"default": 17327,
+			"min": 1024,
+			"max": 65535,
+			"required": false
+		}
+	},
+	"compatibility": {
+		"platforms": ["darwin", "win32", "linux"],
+		"runtimes": {
+			"node": ">=18.0.0"
+		}
+	}
+}

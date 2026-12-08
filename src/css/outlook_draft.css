@@ -1,0 +1,185 @@
+/* Outlook drafts page. Built on slides.css and the tsk tokens (light + dark). */
+html .od-primary {
+	background: var(--tsk-accent);
+	color: var(--tsk-on-accent);
+	text-decoration: none;
+	display: inline-block;
+}
+
+html .od-primary:hover {
+	background: var(--tsk-accent-hover);
+}
+
+html .sl-btn:focus-visible,
+html input:focus-visible,
+html textarea:focus-visible,
+html summary:focus-visible,
+html a:focus-visible,
+html pre:focus-visible {
+	outline: 3px solid var(--tsk-accent);
+	outline-offset: 2px;
+}
+
+html .sl-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+html .sl-btn[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 2px var(--tsk-accent);
+}
+
+html .od-warn {
+	background: var(--tsk-warning-bg);
+	color: var(--tsk-warning-text);
+	border-radius: var(--tsk-radius);
+	padding: 10px 12px;
+	line-height: 1.6;
+}
+
+html .od-status {
+	font-weight: 600;
+	line-height: 1.6;
+	margin: 0 0 8px;
+}
+
+html .od-list {
+	margin: 8px 0;
+	padding-inline-start: 20px;
+	line-height: 1.7;
+	font-size: 14px;
+}
+
+html .sl-note {
+	color: var(--tsk-muted);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+html code {
+	overflow-wrap: anywhere;
+	unicode-bidi: isolate;
+}
+
+html .od-recent {
+	list-style: none;
+	margin: 12px 0 0;
+	padding: 0;
+}
+
+html .od-recent li + li {
+	margin-top: 6px;
+}
+
+html .od-recent button {
+	width: 100%;
+	text-align: start;
+	background: var(--tsk-surface-2);
+	color: var(--tsk-text);
+	border: 1px solid var(--tsk-divider);
+	border-radius: var(--tsk-radius);
+	padding: 8px 12px;
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+html .od-recent button:hover {
+	background: var(--tsk-hover);
+}
+
+html .od-recent small {
+	display: block;
+	color: var(--tsk-muted);
+}
+
+html .od-meta {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 12px;
+	margin: 0 0 10px;
+	font-size: 14px;
+}
+
+html .od-meta dt {
+	color: var(--tsk-muted);
+}
+
+html .od-meta dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+html .od-body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 360px;
+	overflow: auto;
+	background: var(--tsk-surface-2);
+	border-radius: var(--tsk-radius);
+	padding: 10px 12px;
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0;
+}
+
+html .od-mode {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	border: 1px solid var(--tsk-divider);
+	border-radius: var(--tsk-radius);
+	padding: 8px 12px;
+	margin: 0 0 10px;
+}
+
+html .od-mode legend {
+	color: var(--tsk-muted);
+	font-size: 13px;
+	padding: 0 4px;
+}
+
+html .od-lbl {
+	display: block;
+	margin: 10px 0 4px;
+	color: var(--tsk-muted);
+	font-size: 13px;
+}
+
+html #to,
+html #subject,
+html #body,
+html #ai_instr,
+html #ai_prompt {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 10px;
+	border: 1px solid var(--tsk-border);
+	border-radius: var(--tsk-radius);
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.6;
+	resize: vertical;
+}
+
+html .od-tones {
+	align-items: center;
+	margin-top: 10px;
+	font-size: 13px;
+	color: var(--tsk-muted);
+}
+
+html .od-actions {
+	margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

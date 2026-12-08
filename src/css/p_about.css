@@ -1,0 +1,90 @@
+p {
+	padding: 4px 8px 8px;
+	margin: 0;
+}
+
+a.button {
+	display: block;
+	margin: 10px auto 5px;
+	text-decoration: none;
+	padding: 8px;
+	width: 132px;
+	border-radius: 4px;
+	text-align: center;
+	background-color: var(--sec-light);
+	color: #0c0c0d !important;
+	border: 0;
+	font-weight: 500;
+	box-shadow:
+		0 3px 1px -2px rgb(255, 214, 214, 0.2),
+		0 2px 2px 0 rgb(0, 0, 0, 0.14),
+		0 1px 5px 0 rgb(0, 0, 0, 0.12);
+	letter-spacing: 0.05rem;
+	cursor: pointer;
+}
+
+a.button:hover {
+	background-color: var(--sec-norm);
+}
+
+h3 {
+	padding: 0 8px;
+	margin-bottom: 0;
+	margin-top: 8px;
+}
+
+small {
+	color: var(--tsk-muted, #5b5e63);
+}
+
+.about-profile {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin: 10px 12px 14px;
+	padding: 16px;
+	border: 1px solid var(--tsk-divider);
+	border-radius: 16px;
+	background: var(--tsk-surface);
+}
+
+.about-profile-mark {
+	display: grid;
+	flex: 0 0 48px;
+	width: 48px;
+	height: 48px;
+	place-items: center;
+	border-radius: 14px;
+	background: var(--tsk-accent);
+	color: #fff;
+	font-size: 24px;
+	font-weight: 800;
+}
+
+.about-profile-copy {
+	min-width: 0;
+}
+
+.about-profile-copy p {
+	padding: 0;
+	text-align: start;
+}
+
+.about-profile-copy .about-eyebrow {
+	margin-bottom: 2px;
+	color: var(--tsk-muted);
+	font-size: 12px;
+}
+
+.about-profile-copy h2 {
+	margin: 0 0 5px;
+	padding: 0;
+	border: 0;
+	text-align: start;
+	font-size: 20px;
+	line-height: 1.25;
+}
+
+.donation {
+	vertical-align: text-bottom;
+}

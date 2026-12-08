@@ -1,0 +1,666 @@
+/* =====================================================================
+ * Modern Moodle theme (optional) — Technion 4 de lazy
+ *
+ * Loaded only by the Moodle content script (moodle24/25/26/2222/2223/2324.technion.ac.il) and inert until
+ * site_meta.ts puts the `tsk-mt` attribute on <html>. Removing the attribute reverts everything at once.
+ *
+ * Original design for this extension (see DESIGN.md §10): calm lavender-washed page, white cards with a hairline
+ * accent border, one indigo accent, pill buttons and tabs, heavy tight headings, small spaced labels.
+ *
+ * Rules:
+ *  - Visual properties only (colour, border, radius, shadow, type weight/spacing, small padding). Never display,
+ *    position, order, visibility, size or content.
+ *  - Text editors, file pickers, quiz questions, media and the extension's own panels are outside the scope.
+ *  - Everything reads tokens; Moodle's own dark mode (html[tplus-darkMode]) swaps the tokens.
+ *  - If the user picked their own Moodle colours (html[tplus-colours]), the navbar keeps their colour.
+ * ===================================================================== */
+
+@scope (html[tsk-mt]) to (.tox, .tox-tinymce, .editor_atto, .editor_atto_content_wrap, [contenteditable="true"], .filemanager, .filepicker, .file-picker, .que, video, audio, .mediaplugin, .h5p-iframe-wrapper, #tsk-ai-root, #tfdl-control-root, #tfdl-study-root, .tsk-slides-btn, .tsk-course-btn) {
+	:scope[tsk-mt] {
+		/* ---------- tokens (light) ---------- */
+		--mt-page: #f4f2fb; /* lavender wash */
+		--mt-surface: #ffffff;
+		--mt-surface-2: #f8f7fd;
+		--mt-ink: #0b1640; /* 17.5:1 on white */
+		--mt-ink-2: #4a5275; /* 7.6:1 on white, 6.9:1 on page */
+		--mt-accent: #2b3fd1; /* 7.7:1 as text; white on it 7.7:1 */
+		--mt-accent-soft: #eceffd;
+		--mt-accent-hover: #2233b0;
+		--mt-on-accent: #fff; /* text on an accent fill */
+		--mt-line: rgb(43 63 209 / 16%);
+		--mt-line-strong: rgb(43 63 209 / 30%);
+		--mt-ok: #1f7a4d;
+		--mt-warn-bg: #fff6e0;
+		--mt-warn: #8a5a00;
+		--mt-bad: #a3361f;
+		--mt-radius: 14px;
+		--mt-radius-sm: 10px;
+		--mt-shadow: 0 1px 2px rgb(11 22 64 / 6%);
+		--mt-shadow-lg: 0 18px 40px rgb(11 22 64 / 18%);
+		--mt-font: system-ui, -apple-system, "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+
+		/* ---------- base ---------- */
+		& body {
+			background: var(--mt-page) !important;
+			color: var(--mt-ink);
+			font-family: var(--mt-font);
+		}
+
+		& #page,
+		& #page-wrapper,
+		& #topofscroll,
+		& .main-inner,
+		& div#topofscroll.main-inner,
+		& #page.drawers .main-inner,
+		& #page .main-inner-wrapper .main-inner,
+		& #region-main,
+		& #page-header,
+		& .page-header-headings,
+		& .secondary-navigation,
+		& .secondary-navigation .navigation,
+		& .drawerheader {
+			background: transparent !important;
+		}
+
+		& :is(h1, h2, h3, h4, .h1, .h2, .h3, .h4) {
+			color: var(--mt-ink);
+			font-weight: 800;
+			letter-spacing: -0.015em;
+		}
+
+		/* `!important` so the modern link colour also wins over the older custom-colour feature, whose blanket
+		 * `a { color: … !important }` would otherwise keep links green/gold inside the clean cards. */
+		& #region-main a:not(.btn):not(.nav-link):not(.dropdown-item):not(.aalink.stretched-link),
+		& .block a:not(.btn):not(.nav-link):not(.dropdown-item),
+		& .breadcrumb a {
+			color: var(--mt-accent) !important;
+			text-underline-offset: 3px;
+		}
+
+		& #region-main a:not(.btn):hover,
+		& .block a:not(.btn):hover {
+			color: var(--mt-accent-hover) !important;
+		}
+
+		& .text-muted,
+		& .dimmed_text,
+		& .activity-dates,
+		& .small.text-muted {
+			color: var(--mt-ink-2) !important;
+		}
+
+		/* ---------- top bar ---------- */
+		/* The modern theme owns the top bar even when the older custom-colour feature is on, so the look stays one
+		 * system instead of a half-themed clash. Switch the modern theme off to get the custom colour back. */
+		& nav.navbar {
+			background: color-mix(in srgb, var(--mt-surface) 92%, transparent) !important;
+			border-bottom: 1px solid var(--mt-line) !important;
+			box-shadow: none !important;
+			backdrop-filter: saturate(1.4) blur(8px);
+		}
+
+		& nav.navbar :is(.nav-link, .navbar-brand, .usertext, .popover-region-toggle, .icon) {
+			color: var(--mt-ink) !important;
+		}
+
+		& .primary-navigation .nav-link.active {
+			border-bottom-color: var(--mt-accent) !important;
+			color: var(--mt-accent) !important;
+			font-weight: 700;
+		}
+
+		/* ---------- page header + breadcrumb ("eyebrow") ---------- */
+		& #page-header h1,
+		& .page-header-headings h1 {
+			font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem);
+			font-weight: 800;
+			letter-spacing: -0.025em;
+		}
+
+		& .breadcrumb {
+			background: transparent !important;
+			font-size: 0.8rem;
+			font-weight: 600;
+			letter-spacing: 0.03em;
+		}
+
+		& .breadcrumb-item,
+		& .breadcrumb-item + .breadcrumb-item::before {
+			color: var(--mt-ink-2);
+		}
+
+		/* ---------- tabs and secondary navigation ---------- */
+		& .secondary-navigation {
+			border-bottom-color: var(--mt-line) !important;
+		}
+
+		& :is(.secondary-navigation, .nav-tabs) .nav-link {
+			border: 1px solid transparent !important;
+			border-radius: 999px !important;
+			color: var(--mt-ink-2) !important;
+			font-weight: 600;
+		}
+
+		& :is(.secondary-navigation, .nav-tabs) .nav-link:hover {
+			background: var(--mt-accent-soft) !important;
+			color: var(--mt-ink) !important;
+		}
+
+		& :is(.secondary-navigation, .nav-tabs) .nav-link.active {
+			background: var(--mt-accent-soft) !important;
+			border-color: var(--mt-line-strong) !important;
+			color: var(--mt-accent) !important;
+		}
+
+		& .nav-tabs {
+			border-bottom-color: var(--mt-line) !important;
+		}
+
+		/* ---------- cards, blocks, dashboard ---------- */
+		&
+			:is(
+				.card,
+				.block,
+				.dashboard-card,
+				.course-card,
+				.coursebox,
+				.tilecontainer,
+				.forumpost,
+				.forum-post-container article
+			) {
+			background: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line) !important;
+			border-radius: var(--mt-radius) !important;
+			box-shadow: var(--mt-shadow) !important;
+			color: var(--mt-ink);
+		}
+
+		& .card-header,
+		& .card-footer {
+			background: transparent !important;
+			border-color: var(--mt-line) !important;
+		}
+
+		& .block .card-title,
+		& .block h5,
+		& .card-title {
+			font-weight: 800;
+			letter-spacing: -0.01em;
+		}
+
+		& .dashboard-card .card-img,
+		& .dashboard-card .card-img-top,
+		& .course-card .card-img-top {
+			border-radius: calc(var(--mt-radius) - 1px) calc(var(--mt-radius) - 1px) 0 0 !important;
+		}
+
+		& .dashboard-card:hover,
+		& .course-card:hover {
+			border-color: var(--mt-line-strong) !important;
+		}
+
+		& .coursename,
+		& .multiline .coursename,
+		& .dashboard-card .coursename {
+			font-weight: 700;
+		}
+
+		/* list-style items: timeline, upcoming, list views */
+		& .list-group-item {
+			background: transparent !important;
+			border-color: var(--mt-line) !important;
+		}
+
+		& .block_timeline [data-region="event-list-content-date"],
+		& .block_timeline h5:not(.card-title) {
+			color: var(--mt-ink-2) !important;
+			font-size: 0.8rem !important;
+			font-weight: 700 !important;
+			letter-spacing: 0.04em;
+		}
+
+		& [data-region="event-list-item"] .text-danger,
+		& .overdue,
+		& .text-danger {
+			color: var(--mt-bad) !important;
+		}
+
+		/* ---------- course page: sections and activities ---------- */
+		& :is(li.section.course-section, li.section.main) {
+			background: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line) !important;
+			border-radius: var(--mt-radius) !important;
+			box-shadow: var(--mt-shadow);
+			margin-bottom: 1rem !important;
+			padding: 0.75rem 1rem !important;
+		}
+
+		/* The section header sits inside the card. The older custom-colour feature paints it with a solid
+		 * accent bar (`.course-section-header { background: var(--navbar_bg) }`); neutralise that so it reads as
+		 * part of the clean card instead of a clashing strip. The injected download button (floated here) then
+		 * sits naturally on the card. */
+		& :is(.course-section-header, .section-header) {
+			background: transparent !important;
+			box-shadow: none !important;
+		}
+
+		& :is(.course-section-header, .section-header) :is(h3, .sectionname) {
+			font-weight: 800;
+			letter-spacing: -0.015em;
+		}
+
+		& .activity-item {
+			border-radius: var(--mt-radius-sm) !important;
+			border-color: var(--mt-line) !important;
+		}
+
+		/* one calm surface for every row (no zebra striping), a soft tint on hover */
+		& :is(.section li.activity, .activity-item) {
+			background: transparent !important;
+		}
+
+		& :is(.section li.activity, .activity-item):hover {
+			background: var(--mt-surface-2) !important;
+		}
+
+		& .activityiconcontainer {
+			border-radius: 12px !important;
+		}
+
+		& .activityname .instancename {
+			color: var(--mt-ink);
+			font-weight: 600;
+		}
+
+		& .activity-altcontent,
+		& .summarytext,
+		& .course-description-item {
+			color: var(--mt-ink);
+			line-height: 1.6;
+		}
+
+		/* ---------- course index + drawers ---------- */
+		& .drawer {
+			background: var(--mt-surface) !important;
+			border-color: var(--mt-line) !important;
+		}
+
+		& .courseindex .courseindex-item {
+			border-radius: 8px;
+			color: var(--mt-ink) !important;
+		}
+
+		& .courseindex .courseindex-item a,
+		& .courseindex a.courseindex-link {
+			color: inherit !important;
+		}
+
+		& .courseindex .courseindex-section-title,
+		& .courseindex .courseindex-section-title a {
+			color: var(--mt-ink) !important;
+			font-weight: 800;
+			text-decoration: none !important;
+		}
+
+		& .drawertoggle {
+			color: var(--mt-ink) !important;
+		}
+
+		& .courseindex .courseindex-item:hover {
+			background: var(--mt-accent-soft) !important;
+		}
+
+		& .courseindex .courseindex-item.pageitem {
+			background: var(--mt-accent-soft) !important;
+			color: var(--mt-accent) !important;
+		}
+
+		& .courseindex .courseindex-item.pageitem a {
+			color: var(--mt-accent) !important;
+		}
+
+		/* ---------- buttons ---------- */
+		& .btn:not(.btn-link):not(.btn-icon):not(.btn-close):not(.drawertoggle) {
+			border-radius: 999px !important;
+			font-weight: 700;
+		}
+
+		& .btn-primary {
+			background: var(--mt-accent) !important;
+			border-color: var(--mt-accent) !important;
+			color: var(--mt-on-accent) !important;
+		}
+
+		& .btn-primary:hover {
+			background: var(--mt-accent-hover) !important;
+			border-color: var(--mt-accent-hover) !important;
+		}
+
+		& :is(.btn-secondary, .btn-outline-secondary, .btn-outline-primary, .btn-light) {
+			background: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line-strong) !important;
+			color: var(--mt-ink) !important;
+		}
+
+		& :is(.btn-secondary, .btn-outline-secondary, .btn-outline-primary, .btn-light):hover {
+			background: var(--mt-accent-soft) !important;
+		}
+
+		/* The extension's own "download all files" buttons (floated into section headers, lecture lists, etc.).
+		 * Restyle to a soft accent pill so they sit on the clean cards instead of as heavy white chips. Colour and
+		 * shape only; the float/layout the extension sets is left untouched. */
+		& :is(a.tplus_download, a.tplus_download_light, label.tplus_download) {
+			background-color: var(--mt-accent-soft) !important;
+			border: 1px solid var(--mt-line) !important;
+			border-radius: 999px !important;
+			box-shadow: none !important;
+			color: var(--mt-accent) !important;
+			font-weight: 600;
+		}
+
+		& :is(a.tplus_download, a.tplus_download_light, label.tplus_download):hover {
+			background-color: var(--mt-accent) !important;
+			color: var(--mt-on-accent) !important;
+		}
+
+		/* ---------- forms (looks only — no behaviour or size changes) ---------- */
+		&
+			:is(
+				.form-control,
+				.form-select,
+				.custom-select,
+				select,
+				textarea,
+				input[type="text"],
+				input[type="search"],
+				input[type="email"],
+				input[type="number"],
+				input[type="date"],
+				input[type="password"]
+			) {
+			background-color: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line-strong) !important;
+			border-radius: var(--mt-radius-sm) !important;
+			color: var(--mt-ink) !important;
+		}
+
+		& :is(.form-control, .form-select, .custom-select, select, textarea, input):focus {
+			border-color: var(--mt-accent) !important;
+			box-shadow: 0 0 0 3px color-mix(in srgb, var(--mt-accent) 22%, transparent) !important;
+		}
+
+		& legend,
+		& .col-form-label,
+		& label {
+			color: var(--mt-ink);
+		}
+
+		& .form-check-input:checked,
+		& .custom-control-input:checked ~ .custom-control-label::before {
+			background-color: var(--mt-accent) !important;
+			border-color: var(--mt-accent) !important;
+		}
+
+		/* search boxes */
+		& :is(.simplesearchform, .input-group) .form-control {
+			border-radius: 999px !important;
+		}
+
+		& :is(.simplesearchform, .input-group) .btn {
+			border-radius: 999px !important;
+		}
+
+		/* ---------- tables ---------- */
+		& :is(table.generaltable, table.table, table.flexible, table.user-grade) {
+			background: var(--mt-surface) !important;
+			color: var(--mt-ink);
+			border-color: var(--mt-line) !important;
+		}
+
+		& :is(table.generaltable, table.table, table.flexible, table.user-grade) :is(th, thead td) {
+			background: var(--mt-surface-2) !important;
+			color: var(--mt-ink) !important;
+			font-weight: 700;
+			border-color: var(--mt-line) !important;
+		}
+
+		& :is(table.generaltable, table.table, table.flexible, table.user-grade) td {
+			border-color: var(--mt-line) !important;
+		}
+
+		& :is(table.generaltable, table.table, table.flexible) tbody tr:hover > * {
+			background: var(--mt-accent-soft) !important;
+		}
+
+		/* ---------- alerts, notices, empty states ---------- */
+		& .alert {
+			border: 1px solid var(--mt-line) !important;
+			border-inline-start: 4px solid var(--mt-accent) !important;
+			border-radius: var(--mt-radius-sm) !important;
+			background: var(--mt-surface) !important;
+			color: var(--mt-ink) !important;
+		}
+
+		& .alert-success {
+			border-inline-start-color: var(--mt-ok) !important;
+		}
+
+		& .alert-warning {
+			border-inline-start-color: var(--mt-warn) !important;
+			background: var(--mt-warn-bg) !important;
+		}
+
+		& :is(.alert-danger, .alert-error) {
+			border-inline-start-color: var(--mt-bad) !important;
+		}
+
+		& [data-region="empty-message"],
+		& .empty-placeholder {
+			color: var(--mt-ink-2) !important;
+		}
+
+		/* ---------- badges ---------- */
+		& .badge {
+			border-radius: 999px !important;
+			font-weight: 700;
+			letter-spacing: 0.01em;
+			padding: 0.3em 0.7em;
+		}
+
+		& :is(.badge-light, .badge.bg-light, .badge-secondary, .badge.bg-secondary) {
+			background: var(--mt-accent-soft) !important;
+			color: var(--mt-accent) !important;
+		}
+
+		/* completion */
+		& .completion-info .badge.alert-success,
+		& [data-region="completionrequirements"] .badge.alert-success {
+			border-inline-start-width: 0 !important;
+		}
+
+		/* ---------- dialogs and menus ---------- */
+		& :is(.modal-content, .moodle-dialogue-base .moodle-dialogue-wrap) {
+			background: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line) !important;
+			border-radius: 18px !important;
+			box-shadow: var(--mt-shadow-lg) !important;
+			color: var(--mt-ink);
+		}
+
+		& .modal-header,
+		& .modal-footer {
+			border-color: var(--mt-line) !important;
+		}
+
+		& .dropdown-menu {
+			background: var(--mt-surface) !important;
+			border: 1px solid var(--mt-line) !important;
+			border-radius: 12px !important;
+			box-shadow: var(--mt-shadow-lg) !important;
+		}
+
+		& .dropdown-item {
+			color: var(--mt-ink) !important;
+		}
+
+		& .dropdown-item:is(:hover, :focus) {
+			background: var(--mt-accent-soft) !important;
+		}
+
+		/* ---------- pagination ---------- */
+		& .page-link {
+			border-color: var(--mt-line) !important;
+			color: var(--mt-accent) !important;
+		}
+
+		& .page-item.active .page-link {
+			background: var(--mt-accent) !important;
+			border-color: var(--mt-accent) !important;
+			color: #fff !important;
+		}
+
+		/* ---------- footer ---------- */
+		& #page-footer {
+			background: var(--mt-surface) !important;
+			border-top: 1px solid var(--mt-line) !important;
+			color: var(--mt-ink-2) !important;
+		}
+
+		/* ---------- keyboard focus: always visible ---------- */
+		& :is(a, button, input, select, textarea, summary, [tabindex], [role="button"], .nav-link):focus-visible {
+			outline: 3px solid var(--mt-accent) !important;
+			outline-offset: 2px !important;
+			box-shadow: none !important;
+		}
+
+		/* ---------- gentle hover transitions ---------- */
+		& :is(.btn, .nav-link, .activity-item, .dashboard-card, .course-card, .dropdown-item, .courseindex-item) {
+			transition:
+				background-color 0.15s ease,
+				border-color 0.15s ease,
+				color 0.15s ease;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			& * {
+				transition: none !important;
+			}
+		}
+
+		@media (forced-colors: active) {
+			& :is(.card, .block, li.section, .btn, .badge, .alert) {
+				border: 1px solid CanvasText !important;
+			}
+		}
+	}
+
+	/* ---------- tokens (Moodle dark mode, set by the extension's "מצב לילה") ---------- */
+	:scope[tsk-mt][tplus-darkMode] {
+		--mt-page: #0f1122;
+		--mt-surface: #181b30;
+		--mt-surface-2: #1f2340;
+		--mt-ink: #e9ebf7; /* 14.3:1 on surface */
+		--mt-ink-2: #a9aecb; /* 7.8:1 */
+		--mt-accent: #98a8ff; /* 7.6:1 as text */
+		--mt-accent-soft: #252b52;
+		--mt-accent-hover: #b7c2ff;
+		--mt-line: rgb(152 168 255 / 18%);
+		--mt-line-strong: rgb(152 168 255 / 34%);
+		--mt-ok: #7fd3a6;
+		--mt-warn-bg: #2e2714;
+		--mt-warn: #f2c96b;
+		--mt-bad: #ffb4a3;
+		--mt-shadow: none;
+		--mt-shadow-lg: 0 18px 40px rgb(0 0 0 / 55%);
+		/* the accent is light in dark mode, so anything filled with it gets dark text (buttons, download pills,
+		 * active pagination) via the --mt-on-accent token */
+		--mt-on-accent: #0f1122;
+	}
+}
+
+/* =====================================================================
+ * Course index position: "top" (optional, html[tsk-mt-index="top"])
+ *
+ * Moves Moodle 4's course-index drawer (#theme_boost-drawers-courseindex) from the side to a horizontal strip
+ * under the top bar, only while it is open. Moodle's own open/close button keeps working; nothing in the index
+ * is removed or re-ordered. Works with or without the colour theme above. Removing the attribute restores
+ * Moodle's layout immediately.
+ * ===================================================================== */
+/* Guard with :has(... .courseindex): the top layout applies ONLY when the standard course-index drawer is open and
+ * actually holds a course index. On Moodle variants whose index is a different element (e.g. the Technion's custom
+ * "תוכן עניינים"), the standard drawer may be absent or empty — without this guard the layout would turn that empty
+ * drawer into a blank full-width strip. */
+html[tsk-mt-index="top"]:has(#theme_boost-drawers-courseindex.drawer.show .courseindex) {
+	--tsk-index-h: clamp(150px, 28vh, 260px);
+
+	& #theme_boost-drawers-courseindex.drawer.show {
+		inset: var(--navbar-height, 60px) 0 auto 0 !important;
+		width: auto !important;
+		max-width: none !important;
+		height: var(--tsk-index-h) !important;
+		border-inline: 0 !important;
+		border-bottom: 1px solid color-mix(in srgb, CanvasText 14%, transparent) !important;
+		box-shadow: 0 10px 24px rgb(11 22 64 / 10%) !important;
+		background: var(--mt-surface, Canvas);
+	}
+
+	/* The index flows into columns that scroll sideways instead of one tall list. */
+	& #theme_boost-drawers-courseindex.show .drawercontent {
+		height: calc(100% - 3rem) !important;
+		overflow: auto hidden !important;
+	}
+
+	& #theme_boost-drawers-courseindex.show .courseindex {
+		height: 100%;
+		columns: 15rem auto;
+		column-gap: 1.25rem;
+		column-fill: auto;
+	}
+
+	& #theme_boost-drawers-courseindex.show .courseindex-section {
+		break-inside: avoid-column;
+	}
+
+	/* The blocks drawer (other side) starts below the strip instead of covering one end of it. */
+	&:has(#theme_boost-drawers-courseindex.show) #theme_boost-drawers-blocks {
+		top: calc(var(--navbar-height, 60px) + var(--tsk-index-h)) !important;
+		height: calc(100vh - var(--navbar-height, 60px) - var(--tsk-index-h)) !important;
+	}
+
+	/* The page no longer needs side room for the index; it starts below the strip instead. */
+	& #page.drawers.show-drawer-left {
+		margin-left: 0 !important;
+		margin-right: 0 !important;
+		padding-top: var(--tsk-index-h) !important;
+	}
+
+	/* The extension's own switch inside the drawer header. */
+	& .tsk-index-pos[aria-pressed="true"] {
+		background: var(--mt-accent-soft, #eceffd) !important;
+	}
+}
+
+/* the switch itself (both positions) */
+.tsk-index-pos {
+	margin-inline-start: auto;
+	padding: 4px 10px !important;
+	border: 1px solid color-mix(in srgb, currentColor 25%, transparent) !important;
+	border-radius: 999px !important;
+	background: transparent;
+	color: inherit;
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+}
+
+.tsk-index-pos:focus-visible {
+	outline: 3px solid #2b3fd1;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[tsk-mt-index="top"] #theme_boost-drawers-courseindex {
+		transition: none !important;
+	}
+}

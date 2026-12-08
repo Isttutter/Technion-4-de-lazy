@@ -1,0 +1,1528 @@
+/* =====================================================================
+ * Technion 4 de lazy — design layer (Meta design language)
+ *
+ * Token model in the spirit of StyleX `defineVars` + `createTheme`: every component below reads only these
+ * variables; the dark theme overrides the same set. Loaded last on every extension page; selectors are prefixed
+ * with `html` so they win over the per-page stylesheets that are appended later.
+ * ===================================================================== */
+
+:root {
+	/* colour */
+	--tsk-bg: #f0f2f5;
+	--tsk-surface: #ffffff;
+	--tsk-surface-2: #f0f2f5;
+	--tsk-hover: #f2f2f2;
+	--tsk-press: #e4e6eb;
+	--tsk-text: #050505;
+	--tsk-muted: #65676b;
+	--tsk-border: #ced0d4;
+	--tsk-divider: #e4e6eb;
+	--tsk-accent: #0866ff;
+	--tsk-accent-hover: #0059e6;
+	--tsk-accent-soft: #ebf5ff;
+	--tsk-accent-text: #0a5ad4; /* 6.1:1 on white, ≥5:1 on the grey and soft-blue fills */
+	--tsk-on-accent: #ffffff;
+	--tsk-positive: #31a24c;
+	--tsk-negative: #e41e3f;
+	--tsk-negative-text: #c4122f; /* error text: 5.9:1 on white (the fill colour above is 4.4:1) */
+	--tsk-warning-bg: #fff7e0;
+	--tsk-warning-text: #5f4100;
+	--tsk-icon-filter: brightness(1); /* must stay a valid filter function — "none" would invalidate combined filters */
+	/* shape */
+	--tsk-radius: 8px;
+	--tsk-radius-sm: 6px;
+	--tsk-radius-lg: 12px;
+	--tsk-pill: 999px;
+	/* elevation */
+	--tsk-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+	--tsk-shadow-lg: 0 12px 28px 0 rgb(0 0 0 / 20%), 0 2px 4px 0 rgb(0 0 0 / 10%);
+	/* type */
+	--tsk-font:
+		"Segoe UI Historic", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, "Noto Sans Hebrew", sans-serif;
+	/* legacy aliases used by earlier rules */
+	--tsk-grad: var(--tsk-accent);
+	--tsk-grad-soft: var(--tsk-press);
+	color-scheme: light;
+}
+
+html[tplus="dm"] {
+	--tsk-bg: #18191a;
+	--tsk-surface: #242526;
+	--tsk-surface-2: #3a3b3c;
+	--tsk-hover: #3a3b3c;
+	--tsk-press: #4e4f50;
+	--tsk-text: #e4e6eb;
+	--tsk-muted: #b0b3b8;
+	--tsk-border: #3e4042;
+	--tsk-divider: #3e4042;
+	--tsk-accent: #1f6feb; /* white text on it: 4.6:1 */
+	--tsk-accent-hover: #1a5fcc;
+	--tsk-accent-soft: #263951;
+	--tsk-accent-text: #6aa8ff; /* 7.3:1 on the dark surface, ≥4.5:1 on surface-2 and accent-soft */
+	--tsk-negative-text: #ff7a8c; /* 6.3:1 on the dark surface */
+	--tsk-warning-bg: #3b3220;
+	--tsk-warning-text: #f7d68a;
+	--tsk-icon-filter: invert(1) brightness(0.92);
+	--tsk-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+	--tsk-shadow-lg: 0 12px 28px 0 rgb(0 0 0 / 50%), 0 2px 4px 0 rgb(0 0 0 / 30%);
+	color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- base */
+html {
+	background: var(--tsk-bg);
+}
+
+html body {
+	font-family: var(--tsk-font);
+	color: var(--tsk-text);
+	-webkit-font-smoothing: antialiased;
+}
+
+html ::selection {
+	background: color-mix(in srgb, var(--tsk-accent) 25%, transparent);
+}
+
+/* DESIGN.md §7: every interactive element gets a visible 3px accent ring. !important because some legacy page
+ * stylesheets remove outlines on focus. */
+html :focus-visible,
+html :is(input, select, textarea, button, a, summary, [tabindex]):focus-visible {
+	outline: 3px solid var(--tsk-accent) !important;
+	outline-offset: 2px !important;
+}
+
+html ::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+html ::-webkit-scrollbar-thumb {
+	background: color-mix(in srgb, var(--tsk-muted) 45%, transparent);
+	border-radius: 10px;
+	border: 2px solid transparent;
+	background-clip: padding-box;
+}
+html ::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+html a:not(.button, .sl-btn):not(.screens a):not(#quick_links a) {
+	color: var(--tsk-accent-text);
+}
+
+html .TP_name {
+	font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- form controls */
+html input[type="text"],
+html input[type="password"],
+html input[type="number"],
+html input[type="search"],
+html input[type="url"],
+html input[type="email"],
+html input:not([type]),
+html select,
+html textarea {
+	font-family: inherit;
+	font-size: 15px;
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	border: 1px solid var(--tsk-border);
+	border-radius: var(--tsk-radius-sm);
+	padding: 8px 12px;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+html input[type="text"]:focus,
+html input[type="password"]:focus,
+html input[type="number"]:focus,
+html input[type="search"]:focus,
+html input[type="url"]:focus,
+html input[type="email"]:focus,
+html input:not([type]):focus,
+html select:focus,
+html textarea:focus {
+	border-color: var(--tsk-accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--tsk-accent) 25%, transparent);
+	outline: none;
+}
+
+html input[type="checkbox"],
+html input[type="radio"],
+html input[type="range"] {
+	accent-color: var(--tsk-accent);
+}
+
+/* Primary button (Meta blue) */
+html a.button,
+html button.button,
+html #myform .submit,
+html .submit,
+html #try_vol,
+html body > main button:not(.tsk-plain):not(.grades button),
+html body > main input[type="button"],
+html body > main input[type="submit"] {
+	min-height: 36px;
+	background: var(--tsk-accent);
+	color: var(--tsk-on-accent) !important;
+	border: 0;
+	border-radius: var(--tsk-radius-sm);
+	padding: 8px 16px;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0;
+	cursor: pointer;
+	box-shadow: none;
+	text-decoration: none;
+	transition: background-color 0.1s;
+}
+
+html a.button:hover,
+html button.button:hover,
+html #myform .submit:hover,
+html .submit:hover,
+html #try_vol:hover,
+html body > main button:not(.tsk-plain):not(.grades button):hover,
+html body > main input[type="button"]:hover,
+html body > main input[type="submit"]:hover {
+	background: var(--tsk-accent-hover);
+	text-decoration: none;
+	filter: none;
+	transform: none;
+}
+
+html a.button:active,
+html .submit:active,
+html body > main input[type="button"]:active {
+	transform: scale(0.98);
+}
+
+html #try_vol {
+	padding: 4px 12px;
+	font-size: 13px;
+	display: inline-block;
+}
+
+/* =====================================================================
+ * POPUP & SUB-POPUPS (p_*.html)
+ * ===================================================================== */
+html body:has(> .wrapper) {
+	background: var(--tsk-surface);
+}
+
+html .wrapper {
+	width: 360px;
+	max-width: 360px;
+}
+
+html .wrapper::after {
+	display: none;
+}
+
+html .main-content {
+	max-width: none !important;
+	padding-bottom: 8px;
+}
+
+/* header */
+html #koteret {
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	height: 56px;
+	line-height: normal;
+	padding: 0 12px 0 16px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-shadow: 0 1px 0 var(--tsk-divider);
+	font-size: 19px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	direction: ltr;
+	position: relative;
+	z-index: 2;
+}
+
+html #koteret .brand-logo {
+	width: 32px;
+	height: 32px;
+	flex: none;
+	border-radius: 50%;
+	background: url("../icons/brand/logo.svg") center / contain no-repeat;
+}
+
+html #koteret .brand-name {
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--tsk-accent-text);
+}
+
+html .options {
+	float: none;
+	order: 2;
+	width: 36px;
+	height: 36px;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	border: 0;
+	background: var(--tsk-press);
+	transition: background 0.1s;
+}
+
+html .options:hover {
+	background: color-mix(in srgb, var(--tsk-press) 80%, var(--tsk-text) 8%);
+	border: 0;
+}
+
+html .options:after {
+	display: none;
+}
+
+html .options img {
+	width: 20px;
+	height: 20px;
+	filter: brightness(0) var(--tsk-icon-filter);
+}
+
+/* quick links */
+html #quick_links {
+	background: var(--tsk-surface);
+	padding: 12px 12px 4px;
+	gap: 8px;
+}
+
+html #quick_links a {
+	background: var(--tsk-press);
+	color: var(--tsk-text);
+	border-radius: var(--tsk-radius-sm);
+	padding: 8px 4px;
+	font-size: 14px;
+	font-weight: 600;
+	transition: background 0.1s;
+}
+
+html #quick_links a:hover {
+	background: color-mix(in srgb, var(--tsk-press) 80%, var(--tsk-text) 8%);
+	color: var(--tsk-text);
+	text-decoration: none;
+	transform: none;
+}
+
+/* quick toggles */
+html #toggles {
+	background: var(--tsk-surface);
+	border: 0;
+	margin: 0;
+	padding: 8px 12px;
+	gap: 8px;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+html #toggles [type="checkbox"] + label {
+	background: var(--tsk-surface-2);
+	color: var(--tsk-muted);
+	border: 0;
+	border-radius: var(--tsk-radius);
+	font-size: 13px;
+	font-weight: 600;
+	padding: 6px 10px 6px 6px;
+	min-height: 44px;
+	transition: background 0.1s;
+}
+
+html #toggles [type="checkbox"]:checked + label {
+	color: var(--tsk-accent-text);
+	background: var(--tsk-accent-soft);
+}
+
+html #toggles [type="checkbox"] + label:hover,
+html #toggles [type="checkbox"]:checked + label:hover {
+	background: var(--tsk-hover);
+	color: var(--tsk-text);
+}
+
+html #toggles [type="checkbox"]:checked + label:hover {
+	background: color-mix(in srgb, var(--tsk-accent-soft) 85%, var(--tsk-accent) 10%);
+}
+
+html #toggles [type="checkbox"] + label:after {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: var(--tsk-accent);
+	box-sizing: border-box;
+	padding: 7px;
+	opacity: 1;
+}
+
+html #toggles [type="checkbox"]:not(:checked) + label:after {
+	background: #8a8d91;
+	opacity: 1;
+}
+
+/* search */
+html #tsk_search_wrap {
+	padding: 6px 12px 4px;
+}
+
+html #tsk_search {
+	width: 100%;
+	box-sizing: border-box;
+	background: var(--tsk-surface-2);
+	border: 0;
+	border-radius: var(--tsk-pill);
+	padding: 10px 16px;
+	font-size: 15px;
+}
+
+html #tsk_search:focus {
+	box-shadow: 0 0 0 2px var(--tsk-accent);
+}
+
+html #tsk_no_results {
+	color: var(--tsk-muted);
+	text-align: center;
+	padding: 20px 0;
+	font-size: 15px;
+}
+
+html .tsk-filtered-out {
+	display: none !important;
+}
+
+/* tabs: Meta style — blue label + 3px underline */
+html .wrapper #tabs,
+html .wrapper #print_tabs {
+	background: var(--tsk-surface);
+	margin: 4px 12px 6px;
+	padding: 0;
+	border-radius: 0;
+	box-shadow: inset 0 -1px 0 var(--tsk-divider);
+	gap: 4px;
+	border: 0;
+}
+
+html .wrapper #tabs .tab,
+html .wrapper #print_tabs .tab {
+	color: var(--tsk-muted);
+	border: 0;
+	border-radius: var(--tsk-radius-sm) var(--tsk-radius-sm) 0 0;
+	padding: 12px 0 10px;
+	font-size: 14px;
+	font-weight: 600;
+	border-bottom: 3px solid transparent;
+	transition: background 0.1s;
+}
+
+html .wrapper #tabs .tab:hover,
+html .wrapper #print_tabs .tab:hover:not(.current) {
+	background: var(--tsk-hover);
+	color: var(--tsk-muted);
+}
+
+html .wrapper #tabs .current,
+html .wrapper #print_tabs .current {
+	background: transparent;
+	color: var(--tsk-accent-text);
+	box-shadow: none;
+	border-bottom-color: var(--tsk-accent);
+}
+
+html body:has(> .wrapper) .main-content > #tools_and_links {
+	background: var(--tsk-surface);
+}
+
+/* list rows */
+html .screens a {
+	color: var(--tsk-text);
+	font-size: 15px;
+	font-weight: 500;
+	padding: 6px 8px;
+	margin: 0 6px;
+	border-radius: var(--tsk-radius);
+	display: flex;
+	align-items: center;
+	gap: 0;
+	min-height: 40px;
+	transition: background 0.1s;
+}
+
+html .screens a:hover,
+html .screens .toggle_table:hover {
+	background-color: var(--tsk-hover);
+	text-decoration: none;
+}
+
+html .screens a.major,
+html .screens a.collapse {
+	background-position: 14px center;
+	background-size: 9px 9px;
+	padding-left: 28px;
+}
+
+html[tplus="dm"] .screens a.major,
+html[tplus="dm"] .screens a.collapse {
+	background-image: none;
+}
+
+html .img_container {
+	width: 36px;
+	height: 36px;
+	line-height: 36px;
+	border-radius: 50%;
+	background: var(--tsk-press);
+	margin: 0;
+	margin-inline-end: 12px;
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	transition: background 0.1s;
+}
+
+html .screens img {
+	max-width: 18px;
+	max-height: 18px;
+	margin: 0;
+	filter: var(--tsk-icon-filter);
+}
+
+html .screens a:not(.hw):hover .img_container {
+	background: color-mix(in srgb, var(--tsk-press) 80%, var(--tsk-text) 8%);
+}
+
+html .screens a:not(.hw):hover .img_container img {
+	filter: var(--tsk-icon-filter);
+}
+
+html .screens #claude_control .img_container img,
+html .screens #claude_control:hover .img_container img {
+	max-width: 36px;
+	max-height: 36px;
+	width: 36px;
+	filter: none;
+}
+
+html .screens #claude_control .img_container {
+	background: transparent;
+}
+
+html .screens a.active,
+html .screens a.major.hw,
+html .screens a.major.hw:nth-of-type(2) {
+	background-color: transparent;
+}
+
+html .screens a.active .img_container,
+html .screens a.major.hw .img_container,
+html .screens a.active:hover .img_container,
+html .screens a.major.hw:hover .img_container {
+	background: var(--tsk-accent);
+}
+
+html .screens a.active img,
+html .screens a.major.hw img,
+html .screens a.active:hover img,
+html .screens a.major.hw:hover img {
+	filter: brightness(0) invert(1);
+}
+
+html .screens a.major.hw:hover,
+html .screens a.active:hover {
+	background-color: var(--tsk-hover);
+}
+
+html .screens a.major.hw:before,
+html .screens a.active:before {
+	margin: -18px 0 0 -2px;
+	width: 8px;
+	height: 8px;
+	border: 2px solid var(--tsk-surface);
+	background: var(--tsk-negative);
+	order: -1;
+	position: relative;
+	left: 0;
+	inset-inline-start: 38px;
+	z-index: 1;
+}
+
+html .screens a.active:before {
+	background: var(--tsk-positive);
+}
+
+html .screens a.major.hw:after {
+	color: var(--tsk-negative-text);
+	font-weight: 700;
+	font-size: 12px;
+	margin-inline-start: 4px;
+}
+
+html .screens a sup {
+	margin-inline-end: 4px;
+}
+
+html .screens .collapsed {
+	background-color: var(--tsk-surface-2);
+}
+
+/* sub-page title bar */
+html .wrapper h2 {
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	box-shadow: 0 1px 0 var(--tsk-divider);
+	font-size: 17px;
+	font-weight: 700;
+	padding: 14px 12px;
+	margin: 0 0 8px;
+}
+
+html .wrapper .returner {
+	margin: -7px 0;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	opacity: 1;
+	background-color: var(--tsk-press);
+	background-image: none;
+}
+
+/* The arrow lives on a pseudo-element so the filter that darkens it doesn't also blacken the round background. */
+html .wrapper .returner::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: url("../icons/backward.svg") 50% 50% / 16px no-repeat;
+	filter: brightness(0) var(--tsk-icon-filter);
+}
+
+html .wrapper .returner:hover {
+	background-color: var(--tsk-hover);
+}
+
+/* banners */
+html .attention {
+	background-color: var(--tsk-warning-bg);
+	color: var(--tsk-warning-text);
+	border: 0;
+	border-radius: var(--tsk-radius);
+	padding: 10px 36px 10px 12px;
+	margin: 8px 12px;
+	line-height: 1.5;
+	font-size: 13px;
+	background-position: calc(100% - 10px) 12px;
+}
+
+html .error_bar {
+	background-color: var(--tsk-negative);
+	border-radius: var(--tsk-radius);
+	padding: 10px 36px 10px 12px;
+	margin: 8px 12px;
+	background-position: calc(100% - 10px) 50%;
+}
+
+html .divider {
+	background: var(--tsk-divider);
+	height: 1px;
+	margin: 8px 16px;
+	border: 0;
+}
+
+html .main-content > p,
+html .main-content h3 {
+	padding-inline: 16px;
+	line-height: 1.55;
+	font-size: 14px;
+}
+
+html .main-content h3 {
+	background: transparent;
+	border-top-color: var(--tsk-divider);
+	color: var(--tsk-text);
+	margin: 8px 0 2px;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+html .disclaimer {
+	background: var(--tsk-surface-2);
+	border-radius: var(--tsk-radius);
+	margin: 8px 12px !important;
+	padding: 10px 12px !important;
+	font-size: 13px !important;
+	color: var(--tsk-muted);
+}
+
+/* buses */
+html #bus_table {
+	width: calc(100% - 24px) !important;
+	margin: 0 12px;
+	border-radius: var(--tsk-radius);
+	overflow: hidden;
+	background: var(--tsk-surface);
+	box-shadow: var(--tsk-shadow);
+}
+
+html #captions {
+	background: var(--tsk-surface-2);
+	color: var(--tsk-muted);
+}
+
+html #captions div {
+	border-bottom: 1px solid var(--tsk-divider);
+	padding: 8px 6px;
+}
+
+html .drow:nth-of-type(odd) {
+	background-color: var(--tsk-surface-2);
+}
+
+html .drow.chosen,
+html .drow:nth-of-type(odd).chosen {
+	background-color: var(--tsk-accent-soft);
+}
+
+html .drow:hover {
+	background-color: var(--tsk-hover) !important;
+}
+
+html .dcell,
+html .dcellM {
+	padding: 8px 6px;
+}
+
+/* =====================================================================
+ * FULL PAGES (options, organizer, calculator, release notes)
+ * ===================================================================== */
+html body:has(> header) {
+	background: var(--tsk-bg);
+	color: var(--tsk-text);
+}
+
+html body > header {
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	box-shadow: var(--tsk-shadow);
+	padding: 0 24px;
+	height: 56px;
+	font-size: 22px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	align-items: center;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+html body > header img {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	vertical-align: middle;
+	box-shadow: none;
+}
+
+html body > header .TP_name {
+	color: var(--tsk-accent-text);
+}
+
+html body > header .mod_name {
+	color: var(--tsk-text);
+	font-size: 17px;
+	font-weight: 700;
+	align-items: center;
+}
+
+html body > header .mod_name img {
+	width: 22px;
+	height: 22px;
+	box-shadow: none;
+	border-radius: 0;
+	filter: brightness(0) var(--tsk-icon-filter);
+	opacity: 1;
+}
+
+html body > main {
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	border-radius: var(--tsk-radius);
+	box-shadow: var(--tsk-shadow);
+	margin: 16px;
+	padding: 16px 20px;
+	border: 0;
+}
+
+html body > footer {
+	background: transparent;
+	color: var(--tsk-muted);
+	border-top: 0;
+	padding: 12px 32px 24px;
+	gap: 16px;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+html body > footer b {
+	color: var(--tsk-text);
+}
+
+html body > footer a {
+	color: var(--tsk-accent-text);
+}
+
+/* section cards */
+html body > main section,
+html body > main fieldset {
+	background: var(--tsk-surface);
+	border: 0;
+	border-radius: var(--tsk-radius);
+	padding: 16px 20px;
+	margin: 0 0 16px;
+	box-shadow: var(--tsk-shadow);
+	color: var(--tsk-text);
+}
+
+html body > main section h2,
+html body > main fieldset > legend,
+html body > main .section_name {
+	background: none;
+	color: var(--tsk-text);
+	box-shadow: none;
+	font-size: 20px;
+	font-weight: 700;
+	padding: 0 0 12px;
+	margin: 0 0 12px;
+	border-radius: 0;
+	text-align: start;
+	display: block;
+	border-bottom: 1px solid var(--tsk-divider);
+}
+
+html body > main small,
+html body > main .small,
+html body > main .note,
+html body > main .description,
+html body > main .big-description {
+	color: var(--tsk-muted);
+}
+
+html body > main .description,
+html body > main .big-description {
+	font-size: 13px;
+	line-height: 1.5;
+	margin-top: 2px;
+}
+
+html body > main table {
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+html body > main th {
+	background: var(--tsk-surface-2);
+	color: var(--tsk-muted);
+	font-weight: 600;
+}
+
+html body > main td,
+html body > main th {
+	border-color: var(--tsk-divider);
+}
+
+/* options page: grey canvas with cards, sticky save bar */
+html body:has(#save) > main {
+	background: transparent;
+	box-shadow: none;
+	max-width: 760px;
+	margin: 16px auto 96px;
+	padding: 0 16px;
+}
+
+html body:has(#save) > footer {
+	background: var(--tsk-surface);
+	box-shadow: 0 -1px 2px rgb(0 0 0 / 10%);
+	padding: 10px 24px;
+	backdrop-filter: none;
+}
+
+html #status {
+	color: var(--tsk-positive);
+	font-size: 14px;
+}
+
+/* options: Claude control section */
+html .tfdl_steps {
+	padding-inline-start: 22px;
+	line-height: 1.9;
+	margin: 10px 0 14px;
+}
+
+html .tfdl_steps li {
+	margin-bottom: 10px;
+}
+
+html .tfdl_code_row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: 6px;
+	flex-wrap: wrap;
+}
+
+html #ai_control_token {
+	font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+	font-size: 15px;
+	letter-spacing: 0.04em;
+	width: 260px;
+	background: var(--tsk-surface-2);
+	border-color: transparent;
+}
+
+html #copy_token,
+html #new_token {
+	padding: 7px 14px;
+}
+
+html #new_token {
+	background: var(--tsk-press);
+	color: var(--tsk-text) !important;
+}
+
+html #new_token:hover {
+	background: color-mix(in srgb, var(--tsk-press) 80%, var(--tsk-text) 8%);
+}
+
+html #claude_code_cmd {
+	background: var(--tsk-surface-2);
+	border-radius: 4px;
+	padding: 2px 6px;
+	font-size: 12px;
+	word-break: break-all;
+}
+
+/* organizer */
+html main #tabs {
+	padding: 0;
+	margin-bottom: 12px;
+	gap: 4px;
+	align-items: stretch;
+	box-shadow: inset 0 -1px 0 var(--tsk-divider);
+}
+
+html main #tabs .tab {
+	color: var(--tsk-muted);
+	font-size: 15px;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	border-radius: var(--tsk-radius-sm) var(--tsk-radius-sm) 0 0;
+	padding: 14px 18px 11px;
+	transition: background 0.1s;
+}
+
+html main #tabs .tab:hover {
+	background: var(--tsk-hover);
+	color: var(--tsk-muted);
+}
+
+html main #tabs .current,
+html[tplus="dm"] main #tabs .current {
+	background: transparent;
+	color: var(--tsk-accent-text);
+	border-bottom-color: var(--tsk-accent);
+	box-shadow: none;
+}
+
+html main #tabs img {
+	filter: brightness(0) var(--tsk-icon-filter);
+	opacity: 0.7;
+}
+
+html main #tabs .current img {
+	filter: none;
+	opacity: 1;
+}
+
+html main #tabs .dummy {
+	border: 0;
+	align-self: center;
+}
+
+html main #tabs label {
+	background: var(--tsk-press);
+	border: 0;
+	border-radius: var(--tsk-radius-sm);
+	box-shadow: none;
+	letter-spacing: 0;
+	padding: 7px 12px;
+	gap: 6px;
+	align-items: center;
+	color: var(--tsk-text);
+	font-weight: 600;
+}
+
+html main #tabs label:hover {
+	background: color-mix(in srgb, var(--tsk-press) 80%, var(--tsk-text) 8%);
+}
+
+html main .list_item {
+	background: var(--tsk-surface);
+	border: 0;
+	border-right: 4px solid transparent;
+	border-radius: var(--tsk-radius);
+	margin: 0 0 8px;
+	box-shadow: var(--tsk-shadow);
+	transition: background 0.1s;
+}
+
+html main .list_item:nth-of-type(2n) {
+	background: var(--tsk-surface) !important;
+}
+
+html main .list_item:hover {
+	background: var(--tsk-hover) !important;
+}
+
+html main .list_item:last-of-type {
+	border-bottom: 0;
+}
+
+html main .list_item.starred {
+	border-right-color: var(--tsk-accent);
+}
+
+html main .list_item.system_message {
+	border-right-color: var(--tsk-negative);
+}
+
+html main .empty_list {
+	color: var(--tsk-muted);
+	text-align: center;
+	padding: 56px 0;
+	font-size: 17px;
+	font-style: normal;
+}
+
+html main .error_bar {
+	margin: 12px 0 0;
+}
+
+html .small_spinner:before,
+html #spinner:before {
+	border-top-color: var(--tsk-accent);
+}
+
+/* calculator */
+html body h2:not(.wrapper h2) {
+	background: none;
+	color: var(--tsk-text);
+	box-shadow: none;
+	font-size: 20px;
+	font-weight: 700;
+	text-align: start;
+	padding: 4px 4px 10px;
+	border-radius: 0;
+}
+
+html body:has(#stats) h3:not(#stats h3) {
+	background: transparent;
+	color: var(--tsk-text);
+	box-shadow: none;
+	border-radius: 0;
+	font-weight: 700;
+	font-size: 17px;
+	text-align: start;
+	padding: 0 0 8px;
+	border-bottom: 1px solid var(--tsk-divider);
+}
+
+html #stats h3 {
+	background: var(--tsk-accent-soft);
+	color: var(--tsk-accent-text);
+	border: 0;
+	box-shadow: none;
+	border-radius: var(--tsk-radius);
+	padding: 16px;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+html #buttons input[type="button"] {
+	background: var(--tsk-accent);
+	color: #fff;
+	border: 0;
+	border-radius: var(--tsk-radius-sm);
+	font-weight: 600;
+	box-shadow: none;
+}
+
+html #buttons input[type="button"]:hover {
+	background: var(--tsk-accent-hover);
+}
+
+html #buttons input#delete_grades {
+	background: var(--tsk-negative);
+}
+
+html #buttons input#delete_grades:hover {
+	background: #c2132f;
+}
+
+html #buttons label {
+	background: var(--tsk-press);
+	color: var(--tsk-text);
+	border: 0;
+	border-radius: var(--tsk-radius-sm);
+	box-shadow: none;
+	font-weight: 600;
+}
+
+html .grades button {
+	background: var(--tsk-press);
+	color: var(--tsk-text);
+	border-radius: var(--tsk-radius-sm);
+	font-weight: 600;
+}
+
+html .grades button:hover,
+html .grades button:focus {
+	background: var(--tsk-accent);
+	color: #fff;
+}
+
+html body:has(#stats) main input:not([type="button"]):not([type="checkbox"]) {
+	padding: 4px 6px;
+	font-size: 14px;
+}
+
+/* release notes */
+html body:has(#version_range) > main {
+	max-width: 880px;
+	margin: 20px auto;
+	width: auto;
+	background: transparent;
+	box-shadow: none;
+	padding: 0 16px;
+}
+
+html body:has(#version_range) > header {
+	display: block;
+}
+
+html body:has(#version_range) #header_content {
+	max-width: 880px;
+	height: 56px;
+	margin: 0 auto;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 17px;
+}
+
+html body:has(#version_range) .section_info {
+	line-height: 1.8;
+	font-size: 15px;
+}
+
+html body:has(#version_range) .section_info li {
+	margin-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html * {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+/* Donate card (popup + about) */
+html .tsk-donate {
+	margin: 10px 12px 6px;
+	padding: 12px;
+	border: 1px solid var(--tsk-divider);
+	border-radius: var(--tsk-radius);
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+html .tsk-donate-note {
+	display: block;
+	margin-top: 7px;
+	color: var(--tsk-muted);
+	font-size: 11.5px;
+	line-height: 1.45;
+}
+
+html .tsk-donate-btns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+html .screens .tsk-donate-btns a,
+html .tsk-donate-btns a {
+	display: block;
+	margin: 0;
+	padding: 8px 6px;
+	min-height: 0;
+	border: 1px solid var(--tsk-border);
+	border-radius: var(--tsk-radius-sm);
+	background: var(--tsk-press);
+	color: var(--tsk-text) !important;
+	font-weight: 600;
+	font-size: 13px;
+	text-align: center;
+	text-decoration: none;
+}
+
+html .tsk-donate-btns a:not(:first-child) {
+	background: var(--tsk-press);
+	color: var(--tsk-text) !important;
+}
+
+html .tsk-donate-btns a:hover {
+	filter: brightness(1.06);
+	text-decoration: none;
+}
+
+html .tsk-donate-cause {
+	margin-top: 10px;
+}
+
+html .tsk-donate-name {
+	font-weight: 700;
+}
+
+html .tsk-donate-name small {
+	display: block;
+	font-weight: 400;
+	font-size: 11.5px;
+	color: var(--tsk-text-2, inherit);
+	opacity: 0.85;
+}
+
+html .tsk-donate-btns a:only-child {
+	grid-column: 1 / -1;
+}
+
+/* Charity donation card: same look as the support card, stacked full-width buttons to the orgs' own pages. */
+html .tsk-charity {
+	margin: 10px 12px 6px;
+	padding: 12px;
+	border: 1px solid var(--tsk-divider);
+	border-radius: var(--tsk-radius);
+	background: var(--tsk-surface);
+	color: var(--tsk-text);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+html .tsk-charity-btns {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+html .screens .tsk-charity-btns a,
+html .tsk-charity-btns a {
+	display: block;
+	margin: 0;
+	padding: 8px 10px;
+	border: 1px solid var(--tsk-border);
+	border-radius: var(--tsk-radius-sm);
+	background: var(--tsk-press);
+	color: var(--tsk-text) !important;
+	font-weight: 600;
+	font-size: 13px;
+	text-align: center;
+	text-decoration: none;
+}
+
+html .tsk-charity-btns a:hover {
+	filter: brightness(1.06);
+	text-decoration: none;
+}
+
+html .tsk-charity-note {
+	display: block;
+	margin-top: 7px;
+	color: var(--tsk-muted);
+	font-size: 11.5px;
+	line-height: 1.45;
+}
+
+html .tsk-links-head {
+	padding: 14px 16px 4px;
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--tsk-text-2, inherit);
+	letter-spacing: 0.02em;
+}
+
+html .tsk-searching .tsk-links-head {
+	display: none;
+}
+
+/* share with friends */
+html .tsk-share {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 12px 12px;
+	font-size: 12.5px;
+	color: var(--tsk-muted);
+}
+
+html .tsk-share span {
+	flex: 1 1 100%;
+}
+
+html .tsk-share a {
+	flex: 1;
+	text-align: center;
+	padding: 7px 10px;
+	border-radius: var(--tsk-radius);
+	font-weight: 700;
+	color: #fff !important;
+	text-decoration: none;
+}
+
+/* Darker shades of the brands' colours, so the white label passes 4.5:1 (DESIGN.md §2). */
+html .tsk-share a.wa {
+	background: #15803d;
+}
+
+html .tsk-share a.tg {
+	background: #1769a3;
+}
+
+html .tsk-share a:hover {
+	filter: brightness(1.08);
+}
+
+/* ---------- links tab: a grid of logo tiles ---------- */
+html .screens #links_content.tsk-tiles {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 4px 10px 14px;
+}
+
+/* the tab switcher sets display:block inline; keep the grid whenever the tab is shown */
+html .screens #links_content.tsk-tiles:not([style*="none"]) {
+	display: grid !important;
+}
+
+html .screens #links_content.tsk-tiles > .tsk-links-note {
+	grid-column: 1 / -1;
+	padding: 0 4px 2px;
+	color: var(--tsk-muted);
+	font-size: 11.5px;
+	line-height: 1.45;
+}
+
+html .screens #links_content.tsk-tiles > .tsk-links-head {
+	grid-column: 1 / -1;
+	padding: 12px 4px 0;
+}
+
+html .screens #links_content.tsk-tiles > a {
+	margin: 0;
+	padding: 9px 10px;
+	min-height: 56px;
+	gap: 10px;
+	border-radius: 14px;
+	background: var(--tsk-surface);
+	border: 1px solid var(--tsk-divider);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+	font-size: 13px;
+	line-height: 1.3;
+	transition:
+		transform 0.12s,
+		box-shadow 0.12s,
+		border-color 0.12s;
+}
+
+html .screens #links_content.tsk-tiles > a:hover {
+	background: var(--tsk-surface);
+	transform: translateY(-1px);
+	border-color: color-mix(in srgb, var(--tsk-accent) 35%, var(--tsk-divider));
+	box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+}
+
+html .screens #links_content.tsk-tiles > a .img_container {
+	width: 36px;
+	height: 36px;
+	margin: 0;
+	border-radius: 10px;
+	background: var(--tsk-press);
+}
+
+/* a site's own icon sits on a white tile so dark and coloured logos both read well */
+html .screens #links_content.tsk-tiles > a .img_container:has(img.tsk-fav) {
+	background: #fff;
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+html .screens #links_content.tsk-tiles > a img.tsk-fav,
+html .screens #links_content.tsk-tiles > a:hover img.tsk-fav {
+	max-width: 22px;
+	max-height: 22px;
+	width: 22px;
+	height: 22px;
+	filter: none;
+	border-radius: 4px;
+}
+
+html .screens #links_content.tsk-tiles .tsk-tile-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+html .screens #links_content.tsk-tiles .tsk-tile-t {
+	font-weight: 700;
+	unicode-bidi: plaintext; /* English names truncate at their end, not their start */
+	text-align: right;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* offline / blocked icon service: a coloured initial instead of a generic star */
+html .screens #links_content.tsk-tiles .tsk-initial {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	display: grid;
+	place-items: center;
+	color: #fff;
+	font-weight: 800;
+	font-size: 16px;
+	flex: none;
+}
+
+html .screens #links_content.tsk-tiles .tsk-tile-s {
+	font-size: 11.5px;
+	font-weight: 400;
+	color: var(--tsk-muted);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* ---------- release-notes page: Meta-style cards ---------- */
+html body:has(#header_content) {
+	background: var(--tsk-bg);
+}
+
+html #header_content {
+	background: var(--tsk-surface);
+	box-shadow: var(--tsk-shadow);
+}
+
+html main:has(.section_name) {
+	max-width: 680px;
+	margin: 0 auto;
+	padding: 16px 14px 40px;
+}
+
+html main > div[style*="center"] {
+	font-size: 15px;
+	color: var(--tsk-muted);
+	margin-bottom: 14px;
+}
+
+html .section {
+	background: var(--tsk-surface);
+	border-radius: var(--tsk-radius-lg);
+	box-shadow: var(--tsk-shadow);
+	padding: 14px 18px;
+	margin: 0 0 12px;
+	border: 0;
+}
+
+html .section_name {
+	font-size: 16px;
+	font-weight: 700;
+	margin-bottom: 6px;
+	gap: 8px;
+}
+
+html .section_info ul {
+	padding-inline-start: 20px;
+	line-height: 1.7;
+}
+
+html .section_info li {
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+/* social invitation (kept visually distinct from the donation card) */
+html .tsk-social {
+	margin: 8px 12px 4px;
+	padding: 12px;
+	border-radius: 14px;
+	background: var(--tsk-surface-2);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+html .tsk-social-text {
+	margin-bottom: 8px;
+}
+
+html .tsk-social-btns {
+	display: flex;
+	gap: 6px;
+}
+
+html .tsk-social-btns a {
+	flex: 1;
+	text-align: center;
+	padding: 8px 10px;
+	border-radius: var(--tsk-radius);
+	font-weight: 700;
+	color: #fff !important;
+	text-decoration: none;
+}
+
+html .tsk-social-btns a.ig {
+	background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af);
+}
+
+html .tsk-social-btns a.li {
+	background: #0a66c2;
+}
+
+html .tsk-social-btns a:hover {
+	filter: brightness(1.08);
+}
+
+html .tsk-social-jobs {
+	margin-top: 8px;
+	color: var(--tsk-text);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+html .tsk-social-jobs a {
+	color: var(--tsk-accent-text);
+	font-weight: 600;
+}

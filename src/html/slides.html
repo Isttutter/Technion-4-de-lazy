@@ -1,0 +1,57 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>סיכום מצגת | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<script type="module" src="../js/slides.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1 id="title">סיכום מצגת עם AI</h1>
+					<div class="sl-sub" id="sub">%BRAND_NAME%</div>
+				</div>
+			</header>
+
+			<section class="sl-card" id="state">
+				<div class="sl-status" id="status">טוען את הקובץ מהמודל…</div>
+				<label class="sl-drop" id="drop" hidden>
+					<input type="file" id="file" accept=".pdf,.pptx,.docx" hidden />
+					<b>גרור לכאן קובץ PDF, PPTX או DOCX</b> או לחץ לבחירה
+					<span>הקובץ נקרא רק בדפדפן שלך.</span>
+				</label>
+			</section>
+
+			<section class="sl-card" id="work" hidden>
+				<h2 id="work-title">מה לעשות עם המצגת?</h2>
+				<div class="sl-presets" id="presets"></div>
+				<div class="sl-row">
+					<button class="sl-btn" id="copy">📋 העתק את הטקסט</button>
+					<button class="sl-btn" id="save">⬇️ הורד טקסט (.txt)</button>
+					<button
+						class="sl-btn"
+						id="attach"
+						title="מוריד את הקובץ ופותח את הצ'אט — כדי שה־AI יראה גם שקפים שהם תמונה"
+					>
+						📎 שלח את הקובץ עצמו (כולל תמונות)
+					</button>
+					<button class="sl-btn" id="nlm">🎙️ NotebookLM</button>
+				</div>
+				<div class="sl-msg" id="msg"></div>
+				<details id="textbox">
+					<summary id="count">הטקסט שחולץ</summary>
+					<pre id="text" dir="auto"></pre>
+				</details>
+			</section>
+
+			<p class="sl-note">
+				הקובץ נטען מהמודל עם ההתחברות שלך ונקרא רק בדפדפן. הטקסט נשלח ל־AI רק כשאתה לוחץ על אחד הכפתורים. שקפים
+				שהם רק תמונה (סריקה, כתב יד) לא מכילים טקסט, אז ה־AI לא יראה אותם.
+			</p>
+		</main>
+	</body>
+</html>

@@ -1,0 +1,226 @@
+/* Floating AI email-writer button + popover for Outlook on the web. Self-contained; Outlook's UI is LTR. */
+#tsk-ow-btn {
+	position: fixed;
+	bottom: 18px;
+	inset-inline-start: 18px;
+	z-index: 2147483000;
+	padding: 9px 16px;
+	border: 0;
+	border-radius: 999px;
+	background: #0b1640;
+	color: #fff;
+	font:
+		700 14px/1.4 "Segoe UI",
+		system-ui,
+		"Noto Sans Hebrew",
+		Arial,
+		sans-serif;
+	box-shadow: 0 6px 18px rgb(11 22 64 / 30%);
+	cursor: pointer;
+}
+
+#tsk-ow-btn:hover {
+	background: #16205a;
+}
+
+#tsk-ow-btn:focus-visible {
+	outline: 3px solid #2b3fd1;
+	outline-offset: 2px;
+}
+
+.tsk-ow-pop {
+	position: fixed;
+	bottom: 62px;
+	inset-inline-start: 18px;
+	z-index: 2147483000;
+	width: 360px;
+	max-width: calc(100vw - 24px);
+	max-height: 80vh;
+	overflow: auto;
+	padding: 14px;
+	border: 1px solid rgb(11 22 64 / 18%);
+	border-radius: 16px;
+	background: #fff;
+	color: #0b1640;
+	box-shadow: 0 20px 48px rgb(11 22 64 / 28%);
+	font-family: "Segoe UI", system-ui, "Noto Sans Hebrew", Arial, sans-serif;
+}
+
+.tsk-ow-h {
+	margin-bottom: 10px;
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.tsk-ow-lbl {
+	display: block;
+	margin: 8px 0 3px;
+	color: #4a5275;
+	font-size: 0.78rem;
+}
+
+.tsk-ow-subj,
+.tsk-ow-body,
+.tsk-ow-instr {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 10px;
+	border: 1px solid rgb(11 22 64 / 25%);
+	border-radius: 9px;
+	background: #fff;
+	color: #0b1640;
+	font: inherit;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.tsk-ow-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin-top: 10px;
+}
+
+.tsk-ow-row > span {
+	color: #4a5275;
+	font-size: 0.82rem;
+}
+
+.tsk-ow-pop button[data-t] {
+	padding: 4px 11px;
+	border: 1px solid rgb(11 22 64 / 20%);
+	border-radius: 999px;
+	background: #f4f2fb;
+	color: #0b1640;
+	font: 500 0.8rem/1.5 inherit;
+	cursor: pointer;
+}
+
+.tsk-ow-pop button[data-t].sel {
+	border-color: #2b3fd1;
+	background: #2b3fd1;
+	color: #fff;
+}
+
+.tsk-ow-go {
+	padding: 8px 16px;
+	border: 0;
+	border-radius: 999px;
+	background: #2b3fd1;
+	color: #fff;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.tsk-ow-close {
+	padding: 8px 14px;
+	border: 1px solid rgb(11 22 64 / 25%);
+	border-radius: 999px;
+	background: #fff;
+	color: #0b1640;
+	cursor: pointer;
+}
+
+.tsk-ow-pop :is(button, input, textarea):focus-visible {
+	outline: 3px solid #2b3fd1;
+	outline-offset: 2px;
+}
+
+.tsk-ow-note {
+	margin-top: 10px;
+	color: #4a5275;
+	font-size: 0.74rem;
+	line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+	.tsk-ow-pop {
+		border-color: rgb(152 168 255 / 25%);
+		background: #181b30;
+		color: #e9ebf7;
+	}
+
+	.tsk-ow-pop :is(.tsk-ow-subj, .tsk-ow-body, .tsk-ow-instr) {
+		background: #0f1122;
+		border-color: rgb(152 168 255 / 30%);
+		color: #e9ebf7;
+	}
+
+	.tsk-ow-pop button[data-t] {
+		background: #252b52;
+		border-color: rgb(152 168 255 / 25%);
+		color: #e9ebf7;
+	}
+
+	.tsk-ow-lbl,
+	.tsk-ow-note,
+	.tsk-ow-row > span {
+		color: #a9aecb;
+	}
+}
+
+.tsk-ow-recap {
+	margin-inline-start: 8px;
+	padding: 1px 8px;
+	border: 1px solid #2b3fd1;
+	border-radius: 999px;
+	background: #eceffd;
+	color: #2b3fd1;
+	font: 600 0.72rem/1.5 inherit;
+	cursor: pointer;
+}
+
+.tsk-ow-recap:hover {
+	background: #2b3fd1;
+	color: #fff;
+}
+
+.tsk-ow-draft {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgb(11 22 64 / 14%);
+}
+
+.tsk-ow-draft small {
+	display: block;
+	margin-top: 4px;
+	color: #4a5275;
+	font-size: 0.75rem;
+	line-height: 1.5;
+}
+
+.tsk-ow-pop .tsk-ow-todraft {
+	width: 100%;
+	padding: 8px 14px;
+	border: 1px solid #2b3fd1;
+	border-radius: 999px;
+	background: #fff;
+	color: #2b3fd1;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.tsk-ow-pop .tsk-ow-todraft:hover {
+	background: #eceffd;
+}
+
+@media (prefers-color-scheme: dark) {
+	.tsk-ow-draft {
+		border-top-color: rgb(152 168 255 / 20%);
+	}
+
+	.tsk-ow-draft small {
+		color: #a9aecb;
+	}
+
+	.tsk-ow-pop .tsk-ow-todraft {
+		border-color: #98a8ff;
+		background: #181b30;
+		color: #98a8ff;
+	}
+
+	.tsk-ow-pop .tsk-ow-todraft:hover {
+		background: #252b52;
+	}
+}

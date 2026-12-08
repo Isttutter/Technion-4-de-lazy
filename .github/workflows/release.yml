@@ -1,0 +1,59 @@
+# Runs only when a version tag (v1.2.3) is pushed. Builds and checks everything, then creates a DRAFT GitHub release
+# with the files attached. Nothing is public until the owner reviews the draft and presses "Publish release".
+# It never uploads to the Chrome Web Store; that is a manual step (docs/CHROME_WEB_STORE_RELEASE.md).
+name: Release (draft)
+
+on:
+    push:
+        tags: ["v*.*.*"]
+
+permissions:
+    contents: write # needed to create the draft release
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        environment: release # optional: add required reviewers to this environment in Settings → Environments
+        env:
+            # Optional Microsoft app registration for Outlook drafts (docs/OUTLOOK_SETUP.md). A repository *variable*, not
+            # a secret: the client id is public and the build rejects anything that isn't a GUID. Empty = not configured.
+            TFDL_MS_CLIENT_ID: ${{ vars.TFDL_MS_CLIENT_ID }}
+            TFDL_MS_TENANT: ${{ vars.TFDL_MS_TENANT || 'common' }}
+            SOURCE_DATE_EPOCH: 1767225600
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - name: Tag must match package.json
+              run: |
+                  v="$(node -p 'require("./package.json").version')"
+                  [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match package.json $v"; exit 1; }
+            - run: npm ci
+            - run: npm run build:bridge
+            - run: npm run check
+            - run: npm test
+            - run: npm run build
+            - run: npm run package:chrome
+            - name: Name the assets
+              run: |
+                  v="${GITHUB_REF_NAME#v}"
+                  cp source.zip "release/technion-4-de-lazy-source-$v.zip"
+                  cp bridge/technion-4-de-lazy.mcpb "release/technion-4-de-lazy-$v.mcpb"
+                  (cd release && sha256sum "technion-4-de-lazy-source-$v.zip" "technion-4-de-lazy-$v.mcpb" > other.sha256)
+                  ls -l release
+            - name: Release notes from CHANGELOG.md
+              run: |
+                  v="${GITHUB_REF_NAME#v}"
+                  awk -v v="$v" '$0 ~ "^## "v"$" {on=1; next} /^## / && on {exit} on' CHANGELOG.md > release/notes.md
+                  test -s release/notes.md || { echo "No CHANGELOG entry for $v"; exit 1; }
+            - name: Create DRAFT release (owner publishes manually)
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  v="${GITHUB_REF_NAME#v}"
+                  gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+                    --title "Technion 4 de lazy $v" --notes-file release/notes.md \
+                    "release/technion-4-de-lazy-chrome-$v.zip" "release/technion-4-de-lazy-chrome-$v.zip.sha256" \
+                    "release/technion-4-de-lazy-source-$v.zip" "release/technion-4-de-lazy-$v.mcpb" release/other.sha256

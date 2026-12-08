@@ -1,0 +1,7 @@
+{
+	"$comment": "Outlook drafts: ONE app registration owned by the extension publisher; every student signs in with their own Technion account (delegated, /me only). clientId is the public Application (client) ID, not a secret. Never put a client secret here. Fill it with scripts/register-outlook-app.sh or by hand (docs/OUTLOOK_SETUP.md). Forks/dev: override with TFDL_MS_CLIENT_ID / TFDL_MS_TENANT.",
+	"clientId": "",
+	"$clientIdTodo": "PUBLISHER_APPLICATION_CLIENT_ID: still missing. Until set, the page says 'not configured' and npm run release:chrome refuses to package.",
+	"tenant": "f1502c4c-ee2e-411c-9715-c855f6753b84",
+	"$tenantSource": "Technion's Microsoft Entra tenant ID, verified 2026-12-08 from https://login.microsoftonline.com/technion.ac.il/v2.0/.well-known/openid-configuration (campus.technion.ac.il resolves to the same tenant). Restricts sign-in to Technion accounts."
+}

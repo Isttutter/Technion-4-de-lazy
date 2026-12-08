@@ -1,0 +1,662 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<title>%BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/p_popup.css" type="text/css" />
+		<script type="module" src="../js/common_popup.js"></script>
+	</head>
+	<body>
+		<div class="wrapper">
+			<div class="main-content">
+				<div id="quick_links">
+					<a
+						href="https://moodle26.technion.ac.il"
+						title="אתר הקורסים של הטכניון"
+						target="_blank"
+						rel="noopener noreferrer"
+						>מודל</a
+					>
+					<a
+						href="https://portalex.technion.ac.il/irj/portal/external"
+						title="שירותים לסטודנט - אישורים, תדפיסים, כרטיסי בחינות ומערכת כלי רכב"
+						target="_blank"
+						rel="noopener noreferrer"
+						>SAP</a
+					>
+					<a id="custom_link" target="_blank" rel="noopener noreferrer"></a>
+				</div>
+
+				<div id="toggles">
+					<span id="change_options">
+						<input type="checkbox" id="quick_login_toggle" />
+						<label for="quick_login_toggle">חיבור אוטומטי</label>
+					</span>
+					<span id="mute_alerts">
+						<input type="checkbox" id="mute_alerts_toggle" />
+						<label for="mute_alerts_toggle">צליל התראות</label>
+					</span>
+				</div>
+
+				<div id="tools_and_links" class="screens">
+					<div id="tsk_search_wrap">
+						<input
+							type="search"
+							id="tsk_search"
+							placeholder="🔍 חיפוש כלי או קישור…"
+							autocomplete="off"
+							aria-label="חיפוש כלי או קישור"
+						/>
+					</div>
+					<div id="tsk_no_results" style="display: none">לא נמצא כלום 🤷</div>
+					<div id="tabs">
+						<div class="tab current" id="tools_tab">כלים</div>
+						<div class="tab" id="links_tab">קישורים שימושיים</div>
+					</div>
+					<div id="tools_content">
+						<div id="bus_error" style="display: none; border-bottom: 1px solid #d7d7db">
+							<div class="error_bar">התרחשה שגיאה בניסיון יצירת התראה לאוטובוס. התראות קיימות נמחקו.</div>
+						</div>
+						<div id="cant_login" style="display: none; border-bottom: 1px solid #d7d7db">
+							<div class="attention">
+								עדיין לא הוגדרו שם משתמש וסיסמה!<br />לחץ <u style="cursor: pointer">כאן</u> להגדרת פרטי
+								ההתחברות.<br />
+								תזכורת: התוסף אינו מעלה את הפרטים שלכם לאף שרת והם נשארים כאן, על המחשב שלכם.
+							</div>
+						</div>
+
+						<a id="claude_control">
+							<span class="img_container"><img src="../icons/brand/logo.svg" alt="Claude" /> </span
+							><span id="claude_control_text">תן ל־Claude לשלוט בלשונית הנוכחית</span></a
+						>
+						<a id="release_notes" class="active">
+							<span class="img_container"
+								><img src="../icons/release_notes/release-notes.svg" alt="דף נוצץ" /> </span
+							>חדש בתוסף ובאגים ידועים</a
+						>
+						<a id="cal_moodle" class="major">
+							<span class="img_container"><img src="../icons/moodle.svg" alt="מודל" /> </span>מטלות קרובות
+							(מודל)</a
+						>
+						<a id="cal_cs" class="major">
+							<span class="img_container"><img src="../icons/cs.png" alt='מדמ"ח' /> </span>מטלות קרובות
+							(מדמ"ח)</a
+						>
+						<a id="cal_webwork" class="major">
+							<span class="img_container"><img src="../icons/webwork.svg" alt="וובוורק" /> </span>מטלות
+							קרובות (וובוורק)</a
+						>
+						<a id="organizer" class="active">
+							<span class="img_container"><img src="../icons/organizer.svg" alt="מגירה" /> </span
+							>ארגונית<sup>++</sup> – כל המטלות במקום אחד</a
+						>
+						<a id="calculator">
+							<span class="img_container"><img src="../icons/calculator.svg" alt="מחשבון" /> </span>מחשבון
+							ממוצע אקדמי</a
+						>
+						<a id="slides" title="מצגת PDF PowerPoint Word ספר תרגול קוד מחברת מודל AI סיכום שקפים">
+							<span class="img_container"><img src="../icons/main_popup_icons/page.svg" alt="דף" /> </span
+							>סיכום מצגת, PDF, תרגול או ספר עם AI</a
+						>
+						<a id="video_study" title="סרטון הרצאה וידאו פנופטו בוחן סיכום כרטיסיות">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/video.svg" alt="וידאו" /> </span
+							>סרטון הרצאה ← סיכום ובוחן</a
+						>
+						<a id="outlook_draft" title="אאוטלוק מייל טיוטה תשובה Outlook draft">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/outlook.svg" alt="" /> </span
+							>טיוטות ב-Outlook: תשובה או מייל חדש</a
+						>
+						<a id="focus_mode" title="פומודורו טיימר ריכוז הכתבה קולית דיבור לטקסט מיקרופון">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/calendar.svg" alt="" /> </span
+							>מצב לימוד: פומודורו והכתבה</a
+						>
+						<a id="recordings" class="major">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/video.svg" alt="סרטון" /> </span
+							>חיפוש קורס מוקלט</a
+						>
+						<a id="gotoPrint" class="major">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/print.svg" alt="מדפסת" /> </span
+							>שליחה להדפסה בטכניון</a
+						>
+						<a id="buses" class="major">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/bus.svg" alt="אוטובוס" /> </span
+							>אוטובוסים קרובים - זמן אמת</a
+						>
+						<a id="food" class="major">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/food.svg" alt="מזלג וסכין" /> </span
+							>מסעדות ועסקים פתוחים בטכניון</a
+						>
+						<a id="downloads" class="major">
+							<span class="img_container"><img src="../icons/download.svg" alt="חץ פונה מטה" /> </span
+							>מנהל הורדות</a
+						>
+						%SOCIAL_CARD% %COFFEE_CARD% %CHARITY_CARD%
+						<div class="tsk-share">
+							<span>📣 עוזר לך? שתף עם החברים מהמחזור</span>
+							<a href="%SHARE_WA%" target="_blank" rel="noopener noreferrer" class="wa">WhatsApp</a>
+							<a href="%SHARE_TG%" target="_blank" rel="noopener noreferrer" class="tg">Telegram</a>
+						</div>
+					</div>
+					<div id="links_content" class="tsk-tiles" style="display: none">
+						<div class="tsk-links-head">🏛️ אתרי הטכניון</div>
+						<a href="https://cheesefork.cf/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/cheese.svg" alt="מזלג נעוץ בגבינה" />
+							</span>
+							מזלגבינה (Cheesefork)</a
+						>
+						<a href="https://grades.technion.ac.il" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> אתר
+							הציונים הטכניוני</a
+						>
+						<a href="https://outlook.cloud.microsoft/mail/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/outlook.svg" alt="אאולטק" />
+							</span>
+							אאוטלוק</a
+						>
+						<a href="https://panoptotech.cloud.panopto.eu" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"><img src="../icons/panopto.svg" alt="פנופטו" /> </span> פנופטו –
+							מאגר קורסים מצולמים</a
+						>
+						<a href="https://technion.zoom.us" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/zoom.svg" alt="זום" />
+							</span>
+							זום – פגישות וירטואליות בחסות הטכניון</a
+						>
+						<a
+							href="https://bookme.technion.ac.il/booked/Web/calendar.php"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/room.svg" alt="חדר" />
+							</span>
+							BookMe – הזמנת חדרי לימוד בקמפוס</a
+						>
+						<a href="https://grades.cs.technion.ac.il" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/compsci.svg" alt="תכנות" />
+							</span>
+							אתר הקורסים של הפקולטה למדמ"ח</a
+						>
+						<a href="https://library.technion.ac.il/he/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/library.svg" alt="ספרייה" />
+							</span>
+							אתר ספריות הטכניון</a
+						>
+						<a id="UGS_Link">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/technion.svg" alt="תלמיד" /> </span
+							>Students – לשעבר האתר הראשי
+						</a>
+						<a href="https://calendars.technion.ac.il" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/calendar.svg" alt="לוח שנה" />
+							</span>
+							לוח שנה אקדמי</a
+						>
+						<a
+							href="https://experience.arcgis.com/experience/27fc08af23f646b396852c7b5b287e69/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/map.svg" alt="מפה" />
+							</span>
+							מפה רשמית של הטכניון</a
+						>
+						<a href="https://my.technion.ac.il/phonebook" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/phonebook.svg" alt="ספר טלפונים" />
+							</span>
+							ספר טלפונים טכניוני</a
+						>
+						<a href="https://www.sport-tc.com/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/sport.svg" alt="אדם רץ" />
+							</span>
+							מרכז הספורט הטכניוני</a
+						>
+						<a href="https://www.asat.org.il/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/person.svg" alt="בן אדם" />
+							</span>
+							אס"ט – אגודת הסטונדטים בטכניון</a
+						>
+						<a id="gotoApps" class="major">
+							<span class="img_container"><img src="../icons/download.svg" alt="הורדה" /> </span> תוכנות
+							ברישיון טכניוני</a
+						>
+						<a
+							href="https://techwww.technion.ac.il/cgi-bin/newuser/newuser.pl"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/account.svg" alt="חשבון" />
+							</span>
+							ניהול משתמש טכניוני</a
+						>
+						<div class="tsk-links-head">🎓 דיקנט הסטודנטים</div>
+						<a href="https://ugportal.technion.ac.il/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/technion.svg" alt="טכניון" />
+							</span>
+							פורטל לימודי הסמכה (תקנונים, טפסים, מילואים)</a
+						>
+						<a
+							href="https://dean.technion.ac.il/sample-page-%d7%a2%d7%91%d7%a8%d7%99%d7%aa/%d7%97%d7%a8%d7%91%d7%95%d7%aa-%d7%91%d7%a8%d7%96%d7%9c/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/person.svg" alt="אדם" />
+							</span>
+							מילואים בטכניון – התאמות, מענקים וסיוע</a
+						>
+						<a href="https://dean.technion.ac.il/financeaid/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/page.svg" alt="דף" />
+							</span>
+							מלגות וסיוע כלכלי</a
+						>
+						<a href="https://dean.technion.ac.il/dormitories/" target="_blank" rel="noopener noreferrer">
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/room.svg" alt="חדר" />
+							</span>
+							מעונות הסטודנטים</a
+						>
+						<a
+							href="https://dean.technion.ac.il/center-for-counseling-n-support/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/person.svg" alt="אדם" />
+							</span>
+							מרכז ייעוץ ותמיכה בסטודנטים</a
+						>
+						<a
+							href="https://dean.technion.ac.il/center-for-counseling-n-support/%d7%a0%d7%92%d7%99%d7%a9%d7%95%d7%aa/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/person.svg" alt="אדם" />
+							</span>
+							נגישות והתאמות בבחינות</a
+						>
+						<a
+							href="https://dean.technion.ac.il/career-development-center/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/chart.svg" alt="גרף" />
+							</span>
+							הכוון קריירה ותעסוקה</a
+						>
+						<a
+							href="https://dean.technion.ac.il/%d7%a0%d7%a6%d7%99%d7%91-%d7%9c%d7%aa%d7%9c%d7%95%d7%a0%d7%95%d7%aa-%d7%94%d7%a1%d7%98%d7%95%d7%93%d7%a0%d7%98%d7%99%d7%9d/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/page.svg" alt="דף" />
+							</span>
+							נציבת תלונות הסטודנטים</a
+						>
+						<div class="tsk-links-head">🎖️ מילואים, נכי צה״ל והטבות</div>
+						<a
+							href="https://www.miluim.idf.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							אתר המילואים של צה״ל (אישורים, תגמולים)</a
+						>
+						<a
+							href="https://www.kolzchut.org.il/he/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D_%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span class="img_container"
+								><img src="../icons/main_popup_icons/page.svg" alt="דף" />
+							</span>
+							כל זכות – זכויות סטודנטים במילואים</a
+						>
+						<a
+							href="https://www.behatsdaa.org.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							בהצדעה – מועדון הטבות למילואימניקים ומשוחררים</a
+						>
+						<a
+							href="https://www.hvr.co.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							חבר – מועדון משרתי קבע, גמלאים ונכי צה״ל</a
+						>
+						<a
+							href="https://www.inz.org.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							ארגון נכי צה״ל</a
+						>
+						<a
+							href="https://shikum.mod.gov.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							אגף השיקום – משרד הביטחון (כולל מימון לימודים)</a
+						>
+						<a
+							href="https://www.hachvana.mod.gov.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							האגף לחיילים משוחררים ומילואים – מלגות ופיקדון</a
+						>
+						<a
+							href="https://diamonds4life.co.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="מילואים צבא צה״ל הטבות זכויות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							יהלומים לחיים – פורום יהלומי קרב</a
+						>
+						<div class="tsk-links-head">🎁 הטבות והנחות לסטודנטים</div>
+						<div class="tsk-links-note">
+							התנאים משתנים. כל הטבה דורשת אימות סטודנט באתר הרשמי. נבדק לאחרונה: 5.12.2026. אין לתוסף קשר
+							מסחרי, עמלות או קישורי שותפים.
+						</div>
+						<a
+							href="https://education.github.com/pack"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> GitHub
+							Student Pack – כולל Copilot לסטודנטים מאומתים</a
+						>
+						<a
+							href="https://www.jetbrains.com/community/education/#students"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							JetBrains – רישיון סטודנט חינמי ל־IDEs</a
+						>
+						<a
+							href="https://www.office.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם אופיס וורד אקסל"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Microsoft 365 – אופיס עם חשבון הטכניון</a
+						>
+						<a
+							href="https://azure.microsoft.com/free/students"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Azure
+							for Students – ‏$100 קרדיט ל־12 חודשים</a
+						>
+						<a
+							href="https://www.apple.com/il/apple-music/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם מוזיקה"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Apple
+							Music – מנוי סטודנט מוזל (אימות סטודנט)</a
+						>
+						<a
+							href="https://www.notion.com/product/notion-for-education"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Notion
+							– Education Plan חינם (מייל אקדמי)</a
+						>
+						<a
+							href="https://www.figma.com/education/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Figma
+							– תוכנית לסטודנטים</a
+						>
+						<a
+							href="https://www.autodesk.com/education/edu-software"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה קופון סטודנט חינם"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Autodesk – גישה חינמית לשנה, לשימוש לימודי</a
+						>
+						<div class="tsk-links-head">💻 מחשב נייד לסטודנטים</div>
+						<a
+							href="https://www.idigital.co.il/pages/students"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="הטבה הנחה סטודנט מחשב נייד לפטופ מק אייפד אפל"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							iDigital – ‏6% לסטודנטים על דגמי Mac/iPad משתתפים</a
+						>
+						<div class="tsk-links-note">
+							ישראל בלבד. נדרשים אישור לימודים ותעודה מזהה; ההנחה רק על דגמים משתתפים ולפי התקנון באתר.
+							נבדק: 5.12.2026. לא מצאנו דף סטודנטים רשמי לישראל של Lenovo, Dell או HP, ולכן הם לא מופיעים.
+						</div>
+						<div class="tsk-links-head">😴 לעצלנים: אוכל, בידור וקניות</div>
+						<a
+							href="https://wolt.com/he/isr"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="אוכל משלוח וולט"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Wolt –
+							משלוחי אוכל</a
+						>
+						<a
+							href="https://www.netflix.com/il-he/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="סדרות סרטים נטפליקס"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Netflix</a
+						>
+						<a href="https://www.friv.com/" target="_blank" rel="noopener noreferrer" title="משחקים פריב">
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Friv –
+							משחקים בדפדפן</a
+						>
+						<a
+							href="https://il.shein.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה שיין קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							SHEIN</a
+						>
+						<a
+							href="https://www.terminalx.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה טרמינל קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Terminal X</a
+						>
+						<a
+							href="https://www.factory54.co.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה מעצבים קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Factory 54</a
+						>
+						<a
+							href="https://www.asos.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה אסוס קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							ASOS</a
+						>
+						<a
+							href="https://www.zara.com/il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה זארה קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Zara</a
+						>
+						<a
+							href="https://www.castro.com/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה קסטרו קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span>
+							Castro</a
+						>
+						<a
+							href="https://www.fox.co.il/"
+							target="_blank"
+							rel="noopener noreferrer"
+							title="בגדים אופנה פוקס קניות"
+						>
+							<span class="img_container"><img src="../icons/bookmark.svg" alt="סימנייה" /> </span> Fox</a
+						>
+					</div>
+				</div>
+
+				<div id="apps" class="screens" style="display: none">
+					<h2>
+						<span id="returnFromApps" class="returner"></span>
+						<span>תוכנות ברישיון טכניוני</span>
+					</h2>
+					<a
+						href="https://cis-shop.technion.ac.il/product-category/software/"
+						target="_blank"
+						rel="noopener noreferrer"
+						><span class="img_container"
+							><img src="../icons/main_popup_icons/applications.svg" alt="מקלדת וגלגל שיניים"
+						/></span>
+						חנות תוכנות מטעם הטכניון
+					</a>
+					<a href="https://portal.office.com/OLS/MySoftware.aspx" target="_blank" rel="noopener noreferrer"
+						><span class="img_container"
+							><img src="../icons/main_popup_icons/office.svg" alt="אופיס" /></span
+						>אופיס 365</a
+					>
+					<a href="https://matlab.technion.ac.il/" target="_blank" rel="noopener noreferrer"
+						><span class="img_container"
+							><img src="../icons/main_popup_icons/chart.svg" alt="גרף עמודות" /></span
+						>מטלב</a
+					>
+					<a href="https://cis.technion.ac.il/software/" target="_blank" rel="noopener noreferrer"
+						><span class="img_container"
+							><img src="../icons/main_popup_icons/applications.svg" alt="מקלדת וגלגל שיניים"
+						/></span>
+						חנות תוכנות ישנה מטעם הטכניון</a
+					>
+				</div>
+
+				<div id="print" class="screens" style="display: none">
+					<h2>
+						<span id="returnFromPrint" class="returner"></span>
+						<span>שליחה להדפסה בטכניון</span>
+					</h2>
+					<div id="single_page">
+						<a id="bws" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף"
+							/></span>
+							שחור לבן, חד-צדדי</a
+						>
+						<a id="bwd" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף"
+							/></span>
+							שחור לבן, דו-צדדי</a
+						>
+						<a id="color" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף" /></span
+							>צבעוני, חד-צדדי</a
+						>
+					</div>
+					<div id="double_page" style="display: none">
+						<a id="2pbws" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף" /></span
+							>שחור לבן, 2 שקופיות בדף, חד-צדדי</a
+						>
+						<a id="2pbwd" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף" /></span
+							>שחור לבן, 2 שקופיות בדף, דו-צדדי</a
+						>
+					</div>
+					<div id="quadruple_page" style="display: none">
+						<a id="4pbws" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף" /></span
+							>שחור לבן, 4 שקופיות בדף, חד-צדדי</a
+						>
+						<a id="4pbwd" target="_blank" rel="noopener noreferrer"
+							><span class="img_container">
+								<img src="../icons/main_popup_icons/page.svg" alt="דף" /></span
+							>שחור לבן, 4 שקופיות בדף, דו-צדדי</a
+						>
+					</div>
+					<div id="print_tabs">
+						<div class="tab current">שקופית יחידה</div>
+						<div class="tab">שתי שקופיות</div>
+						<div class="tab">ארבע שקופיות</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script type="module" src="../js/popup.js"></script>
+	</body>
+</html>

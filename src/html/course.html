@@ -1,0 +1,60 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>אתר לימוד לקורס | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<script type="module" src="../js/course.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1 id="title">אתר לימוד לכל הקורס</h1>
+					<div class="sl-sub" id="sub">אוסף את החומרים…</div>
+				</div>
+			</header>
+
+			<section class="sl-card">
+				<div class="sl-status" id="status">אוסף את הקבצים וההקלטות של הקורס…</div>
+				<progress id="bar" max="1" value="0" hidden></progress>
+			</section>
+
+			<section class="sl-card" id="actions" hidden>
+				<h2>מה לעשות עם החומר?</h2>
+				<div class="sl-presets">
+					<button id="summarize">📝 סיכום של כל החומר עם AI</button>
+					<button id="plan">🗓️ תוכנית למידה למבחן</button>
+					<button id="build">🎓 בנה אתר לימוד מלא עם AI</button>
+					<button id="dl">⬇️ הורד את כל הקבצים</button>
+					<button id="pack">📦 הורד חבילת קורס (NotebookLM)</button>
+				</div>
+				<label class="cr-opt">📅 תאריך המבחן (לתוכנית הלמידה): <input type="date" id="exam_date" /></label>
+				<label class="cr-opt"
+					><input type="checkbox" id="with_videos" /> כולל הורדת הסרטונים (קבצי <bdi>MP4</bdi>, כבד
+					ואיטי)</label
+				>
+				<div class="sl-msg" id="msg"></div>
+			</section>
+
+			<section class="sl-card" id="list_card" hidden>
+				<div class="cr-row">
+					<h2>החומרים שנמצאו</h2>
+					<span>
+						<button class="sl-btn" id="all">בחר הכל</button>
+						<button class="sl-btn" id="none">נקה</button>
+					</span>
+				</div>
+				<div id="list"></div>
+			</section>
+
+			<p class="sl-note">
+				הכל רץ בדפדפן שלך, עם ההתחברות שלך למודל ולפנופטו. החומרים נשלחים ל־AI רק כשאתה לוחץ "בנה אתר לימוד".
+				קבצים שהשקפים בהם תמונות מצורפים לצ'אט כמו שהם, כדי שה־AI יקרא אותם. הסרטונים באתר שייבנה יוטמעו
+				מפנופטו, אז צריך להיות מחובר לפנופטו כדי לצפות בהם.
+			</p>
+		</main>
+	</body>
+</html>

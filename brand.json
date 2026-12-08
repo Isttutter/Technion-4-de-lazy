@@ -1,0 +1,29 @@
+{
+	"name": "Technion 4 de lazy :)",
+	"shortName": "Technion 4 de lazy :)",
+	"author": "Liad Simchony",
+	"authorHe": "ליעד שמחוני",
+	"description": "Everything a Technion student needs: auto-login, deadlines, Panopto downloads, AI study tools and a cleaner Moodle.",
+	"repo": "https://github.com/Isttutter/Technion-4-de-lazy",
+	"geckoId": "technion-4-de-lazy@liadsimchony",
+	"coffee": {
+		"url": "https://paypal.me/LiadSimchony",
+		"label": "☕ תמיכה דרך PayPal"
+	},
+	"social": {
+		"instagram": "https://www.instagram.com/liad_simchony",
+		"linkedin": "https://www.linkedin.com/in/liad-simchony/"
+	},
+	"charities": [
+		{
+			"name": "פורום יהלומי קרב (יהלומים לחיים)",
+			"desc": "סיוע להלומי קרב",
+			"url": "https://secure.cardcom.solutions/EA/EA5/NS2QW48Zk6UFDMrqu5qZA/PaymentSP"
+		},
+		{
+			"name": "ארגון נכי צה״ל (ידידי הארגון)",
+			"desc": "תמיכה בנכי צה״ל",
+			"url": "https://yedidim-inz.org.il/donate/"
+		}
+	]
+}

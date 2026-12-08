@@ -1,0 +1,182 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>טיוטות ב-Outlook | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<link rel="stylesheet" href="../css/outlook_draft.css" type="text/css" />
+		<script type="module" src="../js/outlook_draft.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1>✉️ טיוטות ב-Outlook</h1>
+					<div class="sl-sub">
+						קוראים מייל אחד שבחרתם, כותבים תשובה או מייל חדש, ושומרים אותו כ<b>טיוטה</b> בתיקיית הטיוטות.
+						<b>התוסף לעולם לא שולח מייל</b> — אתם שולחים מ-Outlook, אם ומתי שתרצו.
+					</div>
+				</div>
+			</header>
+
+			<!-- 1. Connection -->
+			<section class="sl-card" aria-labelledby="conn_h">
+				<h2 id="conn_h">1. חיבור לחשבון Outlook</h2>
+				<div id="cfg_box" hidden>
+					<p class="od-warn" role="note">
+						החיבור ל-Outlook עדיין לא הוגדר בגרסה הזו של התוסף (חסר רישום אפליקציה ב-Microsoft). שאר התוסף
+						עובד כרגיל, וכפתור "✨ נסח תשובה" ב-Outlook עדיין זמין.
+					</p>
+					<p class="sl-note">
+						למפתחים: כתובת ההפניה (Redirect URI) לרישום, מסוג Single-page application:
+						<code id="redirect_uri" dir="ltr"></code><br />
+						ההוראות המלאות: <bdi>docs/OUTLOOK_SETUP.md</bdi> במאגר הקוד.
+					</p>
+				</div>
+				<div id="conn_box" hidden>
+					<p id="conn_status" class="od-status" role="status" aria-live="polite"></p>
+					<p class="sl-note">
+						כל סטודנט מתחבר עם <b>חשבון הטכניון שלו</b> (‎@campus.technion.ac.il). הגישה היא רק לתיבת הדואר
+						של מי שהתחבר, ורק בדפדפן הזה. אם הטכניון דורש אישור מנהל לאפליקציה, Microsoft תציג זאת בחלון
+						ההתחברות.
+					</p>
+					<details id="consent" open>
+						<summary>מה החיבור מאפשר (ומה לא)</summary>
+						<ul class="od-list">
+							<li>✓ לראות את השם וכתובת המייל שלך (<bdi>User.Read</bdi>).</li>
+							<li>
+								✓ לקרוא <b>רק</b> מייל שבחרת בלחיצה, ולשמור טיוטה בתיקיית הטיוטות
+								(<bdi>Mail.ReadWrite</bdi>; זו ההרשאה היחידה ש-Microsoft מציעה ליצירת טיוטות).
+							</li>
+							<li>
+								✗ <b>אין הרשאת שליחה</b> (<bdi>Mail.Send</bdi> לא מתבקשת), ואין בקוד שום פעולת שליחה.
+							</li>
+							<li>✗ אין קריאה ברקע: שום דבר לא נקרא עד שתלחצו על מייל.</li>
+							<li>
+								מפתחות הגישה נשמרים רק בזיכרון של הדפדפן ונמחקים כשסוגרים אותו או לוחצים "ניתוק". שום
+								דבר לא נשלח לשרתים של התוסף (אין כאלה).
+							</li>
+						</ul>
+					</details>
+					<div class="sl-row">
+						<button class="sl-btn od-primary" id="connect" type="button">התחברות ל-Outlook</button>
+						<button class="sl-btn" id="disconnect" type="button" hidden>ניתוק</button>
+					</div>
+					<p class="sl-note" id="revoke_note" hidden>
+						הניתוק מוחק את החיבור מהמכשיר הזה. כדי לבטל לגמרי את ההרשאה בצד של Microsoft:
+						<a href="https://myapps.microsoft.com/" target="_blank" rel="noopener noreferrer"
+							>חשבון עבודה/לימודים (נפתח בלשונית חדשה)</a
+						>
+						או
+						<a href="https://account.live.com/consent/Manage" target="_blank" rel="noopener noreferrer"
+							>חשבון אישי (נפתח בלשונית חדשה)</a
+						>.
+					</p>
+				</div>
+			</section>
+
+			<!-- 2. Choose an email -->
+			<section class="sl-card" id="pick_box" aria-labelledby="pick_h" hidden>
+				<h2 id="pick_h">2. בחירת מייל</h2>
+				<div class="sl-row">
+					<button class="sl-btn" id="read_open" type="button" hidden>קרא את המייל הפתוח ב-Outlook</button>
+					<button class="sl-btn" id="list_recent" type="button">
+						הצג 15 מיילים אחרונים (נושא ושולח בלבד)
+					</button>
+					<button class="sl-btn" id="new_mail" type="button">מייל חדש (בלי מייל מקור)</button>
+				</div>
+				<ul id="recent_list" class="od-recent" aria-label="מיילים אחרונים"></ul>
+			</section>
+
+			<!-- 2b. The chosen email, shown as plain text -->
+			<section class="sl-card" id="msg_box" aria-labelledby="msg_h" hidden>
+				<h2 id="msg_h">המייל שנבחר</h2>
+				<dl class="od-meta">
+					<dt>מאת</dt>
+					<dd id="msg_from" dir="auto"></dd>
+					<dt>אל</dt>
+					<dd id="msg_to" dir="auto"></dd>
+					<dt>תאריך</dt>
+					<dd id="msg_date" dir="auto"></dd>
+					<dt>נושא</dt>
+					<dd id="msg_subject" dir="auto"></dd>
+				</dl>
+				<pre id="msg_body" class="od-body" dir="auto" tabindex="0" aria-label="גוף המייל"></pre>
+			</section>
+
+			<!-- 3. Compose -->
+			<section class="sl-card" id="compose_box" aria-labelledby="compose_h" hidden>
+				<h2 id="compose_h">3. כתיבת הטיוטה</h2>
+				<fieldset class="od-mode" id="mode_set">
+					<legend>סוג הטיוטה</legend>
+					<label><input type="radio" name="mode" value="reply" checked /> תשובה לשולח</label>
+					<label><input type="radio" name="mode" value="replyAll" /> תשובה לכולם</label>
+					<label><input type="radio" name="mode" value="new" /> מייל חדש</label>
+				</fieldset>
+				<div id="new_fields" hidden>
+					<label class="od-lbl" for="to">אל (אפשר כמה כתובות, מופרדות בפסיק)</label>
+					<input id="to" type="text" dir="ltr" autocomplete="off" />
+					<label class="od-lbl" for="subject">נושא</label>
+					<input id="subject" type="text" dir="auto" />
+				</div>
+				<p id="reply_info" class="sl-note"></p>
+				<div class="sl-row od-tones" role="group" aria-label="טון">
+					<span>תבנית פתיחה וסגירה:</span>
+					<button type="button" class="sl-btn" data-t="formal">רשמי</button>
+					<button type="button" class="sl-btn" data-t="polite">מנומס</button>
+					<button type="button" class="sl-btn" data-t="brief">קצר</button>
+				</div>
+				<label class="od-lbl" for="body">תוכן הטיוטה (אפשר לערוך הכול)</label>
+				<textarea id="body" rows="10" dir="auto"></textarea>
+
+				<details id="ai_box">
+					<summary>🤖 עזרה מ-AI (לא חובה)</summary>
+					<p class="sl-note">
+						הטקסט שבתיבה למטה — ורק הוא — יישלח ל-<b id="ai_name"></b> כשתלחצו על הכפתור. אפשר לערוך או
+						למחוק ממנו לפני כן. התשובה תיפתח בצ'אט; העתיקו את הטיוטה משם לתיבת התוכן למעלה.
+					</p>
+					<label class="od-lbl" for="ai_instr">הנחיה (לא חובה), למשל "בקשו דחייה של שבוע"</label>
+					<input id="ai_instr" type="text" dir="auto" />
+					<label class="od-lbl" for="ai_prompt">מה יישלח ל-AI</label>
+					<textarea id="ai_prompt" rows="8" dir="auto"></textarea>
+					<div class="sl-row"><button type="button" class="sl-btn" id="ai_send"></button></div>
+				</details>
+
+				<div class="sl-row od-actions">
+					<button type="button" class="sl-btn od-primary" id="review">בדיקה לפני שמירה</button>
+				</div>
+			</section>
+
+			<!-- 4. Review and create -->
+			<section class="sl-card" id="review_box" aria-labelledby="review_h" hidden>
+				<h2 id="review_h">4. זו הטיוטה שתישמר</h2>
+				<dl class="od-meta">
+					<dt>סוג</dt>
+					<dd id="rv_mode"></dd>
+					<dt>אל</dt>
+					<dd id="rv_to" dir="auto"></dd>
+					<dt>נושא</dt>
+					<dd id="rv_subject" dir="auto"></dd>
+				</dl>
+				<pre id="rv_body" class="od-body" dir="auto"></pre>
+				<p class="sl-note" id="rv_quote_note" hidden>
+					Outlook יוסיף מתחת את ההודעה המקורית בציטוט, כמו בתשובה רגילה.
+				</p>
+				<div class="sl-row">
+					<button type="button" class="sl-btn od-primary" id="create">שמירה כטיוטה ב-Outlook</button>
+					<button type="button" class="sl-btn" id="back">חזרה לעריכה</button>
+				</div>
+				<p class="sl-note">הטיוטה לא נשלחת. היא תחכה לכם בתיקיית "טיוטות".</p>
+			</section>
+
+			<p id="msg" class="sl-msg" role="status" aria-live="polite"></p>
+			<p id="result_box" hidden>
+				<a id="open_draft" class="sl-btn od-primary" target="_blank" rel="noopener noreferrer"
+					>פתיחת הטיוטה ב-Outlook (נפתח בלשונית חדשה)</a
+				>
+			</p>
+		</main>
+	</body>
+</html>

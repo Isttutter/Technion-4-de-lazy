@@ -1,0 +1,23 @@
+{
+	"name": "technion-4-de-lazy-bridge",
+	"version": "1.2.0",
+	"private": true,
+	"type": "module",
+	"description": "Lets Claude Desktop / Claude Code control one browser tab you share from the Technion 4 de lazy extension.",
+	"author": "Liad Simchony",
+	"license": "GPL-3.0-only",
+	"scripts": {
+		"build": "node build.mjs"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.32.2",
+		"ws": "^8.23.1",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@anthropic-ai/mcpb": "^2.1.2",
+		"@types/node": "^26.6.11",
+		"@types/ws": "^8.18.2",
+		"esbuild": "^0.28.2"
+	}
+}

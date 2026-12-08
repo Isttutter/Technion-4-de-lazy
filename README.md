@@ -1,6 +1,6 @@
 <p align="center"><img src="src/icons/brand/icon-128.png" width="96" alt="Technion 4 de lazy logo"></p>
 
-<h1 align="center">Technion 4 de lazy</h1>
+<h1 align="center">Technion 4 de lazy :)</h1>
 
 <p align="center">
 Everything a lazy Technion student needs, in one browser extension. By <b>Liad Simchony</b>.<br>
@@ -8,7 +8,7 @@ Auto-login · all assignments in one place · Panopto downloads & transcripts ·
 </p>
 
 <p align="center">
-<img alt="Version" src="https://img.shields.io/badge/version-1.11.0-0866FF">
+<img alt="Version" src="https://img.shields.io/badge/version-1.13.0-0866FF">
 <img alt="Manifest V3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white">
 <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-green">
 <img alt="Free" src="https://img.shields.io/badge/price-free-e41e3f">
@@ -142,6 +142,37 @@ downloads) · GPA calculator · real-time buses · open restaurants · printing 
   never a cloud fallback. If local recognition isn't available for your language, it stays off and says so. No audio
   is kept.
 
+### ✉️ AI email writer in Outlook
+
+On Outlook on the web (outlook.cloud.microsoft, outlook.office.com, outlook.office365.com, outlook.live.com), a floating **"נסח תשובה"** button drafts a reply to the open email in the tone you choose,
+using your selected AI. It shows you the captured email text first (editable), sends it to the AI only on your click,
+and never sends the email itself. Site permissions: `outlook.cloud.microsoft`, `outlook.office.com`, `outlook.office365.com`, `outlook.live.com`. Toggle in Settings.
+
+### 📝 Save Outlook drafts (optional)
+
+The **"טיוטות ב-Outlook"** page (popup → "טיוטות ב-Outlook", Settings, or "📝 לשמור תשובה כטיוטה" in the Outlook
+panel) lets **each student connect their own Technion Microsoft account** (`@campus.technion.ac.il`) with explicit
+consent, reads **one** email only when you click it
+(shown as plain text), lets you write a reply or a new email — optionally with AI help that shows exactly what will
+be shared — shows the exact draft for review, and saves it to your **Drafts** folder with a link to open it.
+
+- **Never sends.** It never requests `Mail.Send`; every Microsoft Graph call passes a draft-only allowlist
+  (`src/js/outlook_graph.ts`) that blocks send, forward, delete and edit endpoints. You send from Outlook yourself.
+- **Opt-in and reversible.** The `identity` permission and `graph.microsoft.com` access are optional, requested only
+  when you press "התחברות". Tokens live in session memory only. "ניתוק" deletes them and removes the permission.
+- **Your mailbox only.** Delegated access to `/me` (the signed-in student's own mailbox); no shared or service
+  account. Sign-in is restricted to the Technion tenant, and sessions never carry over between students.
+- **One-time publisher setup.** The publisher registers one shared Microsoft app (`scripts/register-outlook-app.sh`)
+  and its public client ID goes in `config/outlook.json`. The repository doesn't have that ID yet, so the page says
+  "not configured" until then: [docs/OUTLOOK_SETUP.md](docs/OUTLOOK_SETUP.md). Technion may also require an
+  administrator to approve the app before students can connect.
+
+### ✉️ Draft an email to a lecturer
+
+On a course page, a **"נסח מייל"** button next to each lecturer's address builds a Hebrew email in the tone you pick
+(formal / polite / brief) for a chosen purpose, and opens it in **Outlook's compose window**. It only _creates_ the
+draft — it never sends. Toggle it in Settings.
+
 ### ✨ Modern Moodle theme and a movable course sidebar
 
 On the supported Moodle sites, the site theme becomes a fuller Moodle design: cards, sections, activity rows,
@@ -217,17 +248,22 @@ Requirements: Node 20+.
 
 ```bash
 npm ci
-npm run build:bridge               # Claude connector → bridge/technion-4-de-lazy.mcpb
-npx vite build                     # production build → dist/ and dist.zip (+ source.zip)
-npx vite build --mode development  # unminified build with source maps
+npm run build:bridge     # Claude connector → bridge/technion-4-de-lazy.mcpb (bundled into the extension)
+npm run build            # production build → dist/ and dist.zip (+ source.zip)
+npm run build:dev        # unminified build with source maps
+npm run release:chrome   # checks + tests + build → release/technion-4-de-lazy-chrome-<version>.zip (store upload)
 ```
 
-Load `dist/` with **Load unpacked**.
+Load `dist/` with **Load unpacked**. The build is reproducible: third-party files come from `node_modules` and
+`src/lib/`, not from the network.
 
-Checks: `npx tsc --noEmit -p .` · `npx eslint .` · `npx prettier --check .` (or `npm run check`).
+Checks: `npm run check` (Prettier + ESLint + TypeScript) and `npm test` (unit tests, Node 22.18+). Browser tests with
+local fixtures (Python Playwright + Chrome for Testing) are described in [tests/README.md](tests/README.md).
 
-Pushing a tag like `v1.9.0` makes GitHub Actions build everything and publish a Release with the extension zip and the
-connector attached (`.github/workflows/release.yml`).
+Releases: `.github/workflows/ci.yml` checks every push and PR. Pushing a tag like `v1.13.0` runs
+`.github/workflows/release.yml`, which builds and checks everything and creates a **draft** GitHub release; the owner
+reviews and publishes it. Chrome Web Store uploads are manual. See [docs/GITHUB_RELEASE.md](docs/GITHUB_RELEASE.md)
+and [docs/CHROME_WEB_STORE_RELEASE.md](docs/CHROME_WEB_STORE_RELEASE.md).
 
 ### Project layout
 
@@ -245,7 +281,12 @@ connector attached (`.github/workflows/release.yml`).
 | `src/js/focus.ts`, `src/js/pomo.ts`           | Study mode: Pomodoro timer and on-device dictation                               |
 | `src/css/tsk.css`                             | Extension design system (tokens + components, light and dark)                    |
 | `src/css/moodle_theme.css`                    | Modern Moodle theme (see [DESIGN.md](DESIGN.md) §10)                             |
-| `tests/`                                      | Moodle-theme regression test with local fixtures (no network, no real data)      |
+| `src/js/outlook.ts`                           | Outlook on the web: "✨ נסח תשובה" AI button                                     |
+| `src/js/outlook_graph.ts`, `outlook_draft.ts` | Optional Outlook drafts (Microsoft Graph, draft-only) and its page               |
+| `config/outlook.json`                         | Microsoft app registration for Outlook drafts (empty = not configured)           |
+| `tests/`                                      | Unit tests (`tests/unit`) and browser tests with local fixtures (no real data)   |
+| `scripts/`                                    | Chrome Web Store packaging, store screenshots, Safari build                      |
+| `docs/`                                       | Release, store and Outlook setup guides                                          |
 | `bridge/`                                     | Claude Desktop / Claude Code connector (MCP server, packed as `.mcpb`)           |
 
 ### Contributing

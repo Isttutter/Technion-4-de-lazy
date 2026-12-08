@@ -1,6 +1,33 @@
 # Privacy Policy — Technion 4 de lazy
 
-_Last updated: 5 December 2026_
+### Outlook email writer (optional)
+
+On Outlook on the web (outlook.cloud.microsoft, outlook.office.com, outlook.office365.com, outlook.live.com), if you turn on the email writer and press its "נסח תשובה" button, the extension captures the
+open email's text and shows it to you in an editable box, then — only when you press the compose button — sends that
+text to the AI provider you selected (Claude, ChatGPT, Gemini or Perplexity) to draft a reply, under that service's
+own privacy policy. Nothing is read from your mailbox or sent in the background, no email is ever sent by the
+extension, and the feature can be switched off in Settings.
+
+### Outlook drafts (optional, off until you connect)
+
+The "טיוטות ב-Outlook" page can save drafts in your own Microsoft mailbox through Microsoft Graph. Each student signs
+in with their own Technion account; the extension only ever accesses the mailbox of the person who signed in, and
+only Technion accounts are accepted. Nothing happens until you press "התחברות ל-Outlook" and approve Microsoft's
+consent screen. It asks for `User.Read` (your name and address)
+and `Mail.ReadWrite` (needed to read an email you choose and to create a draft), **never `Mail.Send`**, and the code can
+only call the read and create-draft endpoints, so **it never sends, forwards or deletes email**.
+
+- It reads your mailbox only when you click: the list shows subject, sender and date of your latest 15 inbox emails
+  (no bodies), and an email's text is read only when you pick that email. Nothing is read in the background.
+- What you write is saved as a draft in your own Drafts folder at Microsoft. It goes nowhere else.
+- The email's text goes to an AI service only if you open "עזרה מ-AI" and press its button, after seeing exactly what
+  will be shared; it then goes to the AI provider you chose, under that service's policy.
+- Microsoft access tokens are kept only in the browser's session memory (gone when the browser closes); your account
+  name and address are kept locally to show who is connected. "ניתוק" deletes both and removes the permission; you can
+  also revoke the app at myapps.microsoft.com or account.live.com/consent/Manage.
+- Microsoft handles the sign-in and your mailbox under its own privacy policy. The extension's author receives nothing.
+
+_Last updated: 8 December 2026_
 
 **Short version: your data stays in your browser.**
 
@@ -21,6 +48,11 @@ _Last updated: 5 December 2026_
 - **Third-party data fetched by features you use:** real-time bus arrivals (curlbus.app) and course histograms
   (CheeseFork). These requests contain no personal data. Icons in the popup's links tab are bundled with the
   extension or drawn locally as a letter badge, so no icon service is contacted.
+- **Recordings list.** The "הקלטות" page uses a public list of Panopto recordings per course, kept in an IBM Cloudant
+  database run by the original Technion++ project. The extension downloads that list in the background about once
+  every 30 days, and when you search the recordings page while your copy is more than a week old. The request only
+  reads the list (your search stays in the browser) and sends no personal data, but like any web request it reveals
+  your IP address to that server.
 - **Sending files to Claude / ChatGPT.** When you choose to summarize a file, the extension opens claude.ai or
   chatgpt.com and attaches that file to the chat box there. Attaching uploads the file to that service right away
   (that is how those sites work), under its own privacy policy; your message is sent only when you press send.
@@ -33,5 +65,5 @@ Questions: open an issue on the project's GitHub repository.
 # מדיניות פרטיות (בקצרה)
 
 הנתונים שלך נשארים בדפדפן שלך. פרטי ההתחברות נשמרים מקומית ונשלחים רק לאתרי הטכניון לצורך התחברות. אין שרתים, אין
-מעקב ואין אנליטיקה. כפתור ה־AI שולח את תוכן הדף רק כשלוחצים עליו, ורק לשירות שבחרת, ומספרי זהות מוסתרים כברירת
-מחדל. הסרת התוסף מוחקת את כל המידע שלו.
+מעקב ואין אנליטיקה. רשימת ההקלטות הציבורית מתעדכנת ברקע בערך פעם ב־30 יום משרת של פרויקט Technion++ המקורי, בלי מידע אישי. כפתור ה־AI שולח את תוכן הדף רק כשלוחצים עליו, ורק לשירות שבחרת, ומספרי זהות מוסתרים כברירת
+מחדל. החיבור ל-Outlook (לשמירת טיוטות) הוא לא חובה ופועל רק אחרי הסכמה: הוא קורא רק מייל שבחרת, שומר טיוטות בלבד ולעולם לא שולח מייל. הסרת התוסף מוחקת את כל המידע שלו.

@@ -1,0 +1,71 @@
+.wl-hero {
+	text-align: center;
+	padding: 28px 12px 18px;
+}
+
+.wl-hero img {
+	width: 84px;
+	height: 84px;
+	filter: drop-shadow(0 8px 18px rgb(8 102 255 / 35%));
+}
+
+.wl-hero h1 {
+	font-size: 28px;
+	margin: 14px 0 6px;
+}
+
+.wl-hero p {
+	color: var(--tsk-muted);
+	font-size: 16px;
+	margin: 0;
+}
+
+.wl-steps {
+	margin: 0;
+	padding-inline-start: 22px;
+	line-height: 1.8;
+	font-size: 14.5px;
+}
+
+.wl-steps li {
+	margin-bottom: 12px;
+}
+
+.wl-steps .sl-btn {
+	display: inline-block;
+	margin-inline-start: 6px;
+	text-decoration: none;
+}
+
+.wl-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.wl-grid div {
+	background: var(--tsk-surface);
+	border-radius: var(--tsk-radius-lg);
+	box-shadow: var(--tsk-shadow);
+	padding: 14px;
+	font-size: 13.5px;
+	line-height: 1.6;
+	color: var(--tsk-muted);
+}
+
+.wl-grid b {
+	display: block;
+	color: var(--tsk-text);
+	font-size: 15px;
+	margin-bottom: 4px;
+}
+
+.wl-share p {
+	font-size: 14px;
+	margin: 0 0 6px;
+}
+
+.wl-share .tsk-share {
+	margin: 0 0 10px;
+}

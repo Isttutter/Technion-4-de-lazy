@@ -1,0 +1,35 @@
+# Checks and a test build on every push and pull request. Publishes nothing.
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Build the Claude connector (bundled into the extension)
+              run: npm run build:bridge
+            - run: npm run check
+            - run: npm test
+            - name: Production build + Chrome Web Store package checks
+              # CI is not a release: allow a package without the publisher's Outlook client id.
+              run: npm run build && TFDL_ALLOW_UNCONFIGURED_OUTLOOK=1 npm run package:chrome
+            - name: Keep the Chrome zip from this run (expires; not a release)
+              uses: actions/upload-artifact@v4
+              with:
+                  name: chrome-zip-${{ github.sha }}
+                  path: release/technion-4-de-lazy-chrome-*.zip*
+                  retention-days: 14

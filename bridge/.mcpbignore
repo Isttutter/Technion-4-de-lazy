@@ -1,0 +1,8 @@
+# Only manifest.json, icon.png, package.json and the bundled server/index.js belong in the .mcpb.
+# server/index.js is fully bundled by build.mjs, so the connector needs nothing from node_modules at runtime.
+node_modules/
+src/
+build.mjs
+tsconfig.json
+package-lock.json
+*.mcpb

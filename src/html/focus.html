@@ -1,0 +1,82 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>מצב לימוד | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<link rel="stylesheet" href="../css/focus.css" type="text/css" />
+		<script type="module" src="../js/focus.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1>מצב לימוד</h1>
+					<div class="sl-sub">טיימר פומודורו והכתבה קולית. הכול נשאר במחשב שלך.</div>
+				</div>
+			</header>
+
+			<section class="sl-card" aria-labelledby="pomo-h">
+				<h2 id="pomo-h">⏱️ פומודורו</h2>
+				<div class="fx-phase" id="pomo_phase" aria-live="polite">לימוד</div>
+				<div class="fx-clock" id="pomo_clock" role="timer" aria-atomic="true">25:00</div>
+				<div class="sl-row fx-ctrls">
+					<button class="sl-btn" id="pomo_start" type="button">התחלה</button>
+					<button class="sl-btn" id="pomo_pause" type="button" hidden>השהיה</button>
+					<button class="sl-btn" id="pomo_reset" type="button">איפוס</button>
+					<button class="sl-btn" id="pomo_skip" type="button">דלג לשלב הבא</button>
+				</div>
+				<fieldset class="fx-durs">
+					<legend>משכים (דקות)</legend>
+					<label>לימוד <input type="number" id="pomo_work" min="1" max="180" step="1" value="25" /></label>
+					<label>הפסקה <input type="number" id="pomo_brk" min="1" max="60" step="1" value="5" /></label>
+					<label
+						>הפסקה ארוכה <input type="number" id="pomo_long" min="1" max="90" step="1" value="15"
+					/></label>
+					<label
+						>הפסקה ארוכה כל
+						<input type="number" id="pomo_every" min="2" max="12" step="1" value="4" /> סבבים</label
+					>
+				</fieldset>
+				<label class="cr-opt"
+					><input type="checkbox" id="pomo_notify" /> התראה של המערכת בסוף כל שלב (אפשר לכבות בכל רגע)</label
+				>
+				<p class="sl-note">
+					הטיימר רץ גם כשהלשונית סגורה. לא נשמרת היסטוריה ולא נאסף מידע על הלימוד שלך; נשמרים רק ההגדרות והשלב
+					הנוכחי, בדפדפן שלך.
+				</p>
+			</section>
+
+			<section class="sl-card" aria-labelledby="dict-h">
+				<h2 id="dict-h">🎙️ הכתבה קולית (על המכשיר בלבד)</h2>
+				<div class="sl-row">
+					<label
+						>שפה
+						<select id="dict_lang">
+							<option value="he-IL">עברית</option>
+							<option value="en-US">English</option>
+						</select></label
+					>
+					<button class="sl-btn" id="dict_mic" type="button" disabled aria-pressed="false">
+						🎙️ התחל הכתבה
+					</button>
+					<button class="sl-btn" id="dict_install" type="button" hidden>הורדת חבילת שפה</button>
+				</div>
+				<div class="sl-status" id="dict_status" aria-live="polite">בודק אם הכתבה על המכשיר זמינה…</div>
+				<textarea id="dict_text" rows="8" placeholder="הטקסט יופיע כאן" aria-label="טקסט מוכתב"></textarea>
+				<div class="sl-row">
+					<button class="sl-btn" id="dict_copy" type="button">העתקה</button>
+					<button class="sl-btn" id="dict_clear" type="button">ניקוי</button>
+				</div>
+				<p class="sl-note">
+					המיקרופון נפתח רק אחרי לחיצה על הכפתור ונסגר כשעוצרים או סוגרים את הלשונית. ההכתבה משתמשת רק בזיהוי
+					הדיבור המקומי של Chrome (<code>processLocally</code>), ולכן הקול לא נשלח לשרת. התוסף לא שומר הקלטות,
+					ואם זיהוי מקומי לא זמין ההכתבה פשוט לא תופעל, בלי מעבר לשירות ענן. הורדת חבילת שפה (פעם אחת, אם
+					צריך) נעשית רק אחרי לחיצה, ומורידה מ־Google מודל דיבור למחשב. הקול שלך לא נשלח בתהליך.
+				</p>
+			</section>
+		</main>
+	</body>
+</html>
