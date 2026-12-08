@@ -67,6 +67,9 @@ async function setup() {
 	(document.getElementById("outlook_draft") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/outlook_draft.html"})
 	);
+	(document.getElementById("today_view") as HTMLAnchorElement).addEventListener("click", () =>
+		chrome.tabs.create({url: "../html/today.html"})
+	);
 	(document.getElementById("focus_mode") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/focus.html"})
 	);

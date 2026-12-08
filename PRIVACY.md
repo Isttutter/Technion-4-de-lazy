@@ -42,6 +42,10 @@ _Last updated: 8 December 2026_
   leaves the page. You can turn the button off in the settings. "Build a study site" prompts ask the AI to make a
   page that loads the KaTeX math library from cdn.jsdelivr.net (one pinned version, integrity-checked); jsDelivr is
   contacted only by that generated page, when you open it, never by the extension.
+- **"היום" (study planner, optional).** Questionnaire answers (courses, exams you add, study time, reminder
+  settings) and your missions are stored only in this browser's local extension storage. Nothing is sent anywhere.
+  Reminders are local browser notifications. The phone calendar file (.ics) is created on your computer and goes
+  only where you send it. "מחיקת כל התשובות והמשימות" erases it all and stops reminders.
 - **"Let Claude control this tab".** Off until you share a tab. While a tab is shared, the extension connects only
   to the companion connector running on your own computer (127.0.0.1), protected by a pairing code you copy
   yourself. Claude (through Claude Desktop / Claude Code) can then read and act on that one tab, under Anthropic's

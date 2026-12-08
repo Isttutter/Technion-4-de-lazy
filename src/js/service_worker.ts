@@ -1,6 +1,7 @@
 import {reverseString, xorStrings, calculateBuses, safePath} from "./utils.js";
 import "./ai_bridge.js";
 import {POMO_ALARM, onPomoAlarm} from "./pomo.js";
+import {PLAN_ALARM, PLAN_CHECK, PLAN_SNOOZE, installPlanListeners, onPlanAlarm} from "./planner_alarms.js";
 
 // This module is also imported by some extension pages (options, calendars…) for its helper functions.
 // Event listeners must only be registered in the real background context, not in those pages.
@@ -1022,6 +1023,11 @@ if (IS_BACKGROUND)
 			case POMO_ALARM:
 				await onPomoAlarm();
 				break;
+			case PLAN_ALARM:
+			case PLAN_SNOOZE:
+			case PLAN_CHECK:
+				await onPlanAlarm(alarm);
+				break;
 			default:
 				console.error(`Unknown alarm name: ${alarm.name}`);
 		}
@@ -1086,3 +1092,5 @@ if (IS_BACKGROUND)
 	});
 
 if (IS_BACKGROUND) chrome.runtime.onStartup.addListener(TE_startExtension);
+// Opt-in study reminders (planner_alarms.ts): notification clicks, snooze, test, reschedule on startup/changes.
+if (IS_BACKGROUND) installPlanListeners();

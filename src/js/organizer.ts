@@ -278,6 +278,18 @@ function insertUserAssignment(
 	);
 }
 
+/** The "היום" page shows these as imported work (source + due date, as synced here). Open items only, no notes. */
+async function cacheForPlanner(open: HWAssignment[]) {
+	const items = open.map((a) => ({
+		eventID: a.eventID,
+		name: a.name,
+		course: a.sys === "cs" ? a.description : (a.course ?? ""),
+		sys: a.sys,
+		timestamp: a.timestamp,
+	}));
+	await chrome.storage.local.set({planner_imported: {at: Date.now(), items}});
+}
+
 export async function addAssignmentsToList(
 	calendarType: HWSystem,
 	calendarPromise: () => Promise<{new_list: HWAssignment[]; finished_list: HWAssignment[]}>
@@ -322,11 +334,14 @@ export async function addAssignmentsToList(
 		} catch (error) {
 			insertMessage((error as Error).message, true);
 		} finally {
-			if (++completedPromises === promisesList.length)
+			if (++completedPromises === promisesList.length) {
+				void cacheForPlanner(newAssignmentsList);
 				insertAssignments(newAssignmentsList, finishedAssignmentsList);
+			}
 		}
 	}
 	if (promisesList.length === 0) {
+		void cacheForPlanner(newAssignmentsList);
 		insertAssignments(newAssignmentsList, finishedAssignmentsList);
 		insertMessage(
 			`משיכת מטלות הבית עבור מודל, וובוורק ומדמ"ח כבויה. יש להגדיר הצגת מטלות בית עבור המערכות הרצויות בהגדרות התוסף.`,

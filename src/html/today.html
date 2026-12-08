@@ -1,0 +1,231 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>היום | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<link rel="stylesheet" href="../css/today.css" type="text/css" />
+		<script type="module" src="../js/today.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1>📅 היום</h1>
+					<div class="sl-sub" id="today_date"></div>
+				</div>
+			</header>
+			<p id="msg" class="sl-msg" role="status" aria-live="polite"></p>
+
+			<!-- First steps (no profile yet, or the questionnaire was skipped) -->
+			<section class="sl-card" id="first_box" aria-labelledby="first_h" hidden>
+				<h2 id="first_h">איך מתחילים</h2>
+				<p class="sl-note">
+					שאלון קצר (כדקה) מתאים את הדף לסמסטר שלך: הקורסים, מבחנים שתרצה לעקוב אחריהם וכמה זמן יש לך ללמוד.
+					הכול נשמר רק בדפדפן הזה, ואפשר לדלג.
+				</p>
+				<div class="sl-row">
+					<button type="button" class="sl-btn td-primary" id="start_q">לשאלון</button>
+					<button type="button" class="sl-btn" id="first_add">הוספת משימה בלי שאלון</button>
+					<button type="button" class="sl-btn" id="first_org">פתיחת הארגונית (סנכרון מטלות)</button>
+				</div>
+			</section>
+
+			<!-- Today's missions -->
+			<section class="sl-card" aria-labelledby="today_h">
+				<h2 id="today_h">המשימות של היום</h2>
+				<ul id="today_list" class="td-list" aria-label="משימות פתוחות להיום"></ul>
+				<p id="today_empty" class="sl-note" hidden>אין משימות פתוחות להיום.</p>
+				<details id="snoozed_box" hidden>
+					<summary>בנודניק (<span id="snoozed_n">0</span>)</summary>
+					<ul id="snoozed_list" class="td-list"></ul>
+				</details>
+				<details id="done_box" hidden>
+					<summary>בוצע היום (<span id="done_n">0</span>)</summary>
+					<ul id="done_list" class="td-list"></ul>
+				</details>
+			</section>
+
+			<!-- Suggested plan -->
+			<section class="sl-card" id="plan_box" aria-labelledby="plan_h" hidden>
+				<h2 id="plan_h">הצעה להיום (לא חובה)</h2>
+				<p class="sl-note">
+					לפי הזמן שבחרת להיום ולפי מטלות ומבחנים אמיתיים. כל הצעה נכנסת לרשימה רק אם תלחץ "להוסיף".
+				</p>
+				<ul id="plan_list" class="td-list"></ul>
+			</section>
+
+			<!-- Imported work -->
+			<section class="sl-card" aria-labelledby="imp_h">
+				<h2 id="imp_h">מטלות קרובות</h2>
+				<p class="sl-note" id="imp_note"></p>
+				<ul id="imp_list" class="td-list" aria-label="מטלות קרובות לפי מועד הגשה"></ul>
+			</section>
+
+			<!-- Add a mission -->
+			<section class="sl-card" aria-labelledby="add_h">
+				<h2 id="add_h">משימה חדשה</h2>
+				<form id="add_form" class="td-form">
+					<label for="m_title">מה לעשות</label>
+					<input
+						id="m_title"
+						type="text"
+						maxlength="120"
+						required
+						dir="auto"
+						placeholder="למשל: לסכם הרצאה 5"
+					/>
+					<label for="m_course">קורס (לא חובה)</label>
+					<select id="m_course"></select>
+					<label for="m_minutes">כמה דקות</label>
+					<input id="m_minutes" type="number" min="5" max="600" step="5" value="30" />
+					<label for="m_date">ביום</label>
+					<input id="m_date" type="date" />
+					<label for="m_at">בשעה (לא חובה, ליומן בטלפון)</label>
+					<input id="m_at" type="time" />
+					<div class="sl-row">
+						<button type="submit" class="sl-btn td-primary" id="m_save">הוספה</button>
+						<button type="button" class="sl-btn" id="m_cancel" hidden>ביטול עריכה</button>
+					</div>
+				</form>
+			</section>
+
+			<!-- Questionnaire -->
+			<section class="sl-card" id="q_box" aria-labelledby="q_h">
+				<h2 id="q_h">השאלון שלי</h2>
+				<p class="sl-note" id="q_state"></p>
+				<details id="q_details">
+					<summary>לפתוח ולערוך את התשובות</summary>
+					<form id="q_form" class="td-form">
+						<fieldset>
+							<legend>1. הקורסים שלי בסמסטר</legend>
+							<p class="sl-note" id="q_moodle_note"></p>
+							<ul id="q_courses" class="td-checks"></ul>
+							<label for="q_new_course">קורס שלא ברשימה</label>
+							<div class="sl-row">
+								<input id="q_new_course" type="text" maxlength="80" dir="auto" />
+								<button type="button" class="sl-btn" id="q_add_course">הוספת קורס</button>
+							</div>
+						</fieldset>
+						<fieldset>
+							<legend>2. מבחנים ודדליינים שתרצה לעקוב אחריהם (לא חובה)</legend>
+							<ul id="q_exams" class="td-list"></ul>
+							<div class="td-grid">
+								<label for="q_exam_title">שם</label>
+								<input
+									id="q_exam_title"
+									type="text"
+									maxlength="80"
+									dir="auto"
+									placeholder="למשל: מבחן מועד א"
+								/>
+								<label for="q_exam_course">קורס</label>
+								<select id="q_exam_course"></select>
+								<label for="q_exam_date">תאריך</label>
+								<input id="q_exam_date" type="date" />
+								<label for="q_exam_kind">סוג</label>
+								<select id="q_exam_kind">
+									<option value="exam">מבחן</option>
+									<option value="deadline">דדליין</option>
+								</select>
+							</div>
+							<button type="button" class="sl-btn" id="q_add_exam">הוספה לרשימה</button>
+						</fieldset>
+						<fieldset>
+							<legend>3. כמה זמן ריאלי יש לך ללמוד ביום רגיל (בדקות)</legend>
+							<div class="td-days" id="q_minutes"></div>
+							<p class="sl-note">באילו שעות נוח לך ללמוד?</p>
+							<div class="sl-row" id="q_blocks"></div>
+						</fieldset>
+						<div class="sl-row">
+							<button type="submit" class="sl-btn td-primary">שמירת התשובות</button>
+							<button type="button" class="sl-btn" id="q_skip">דילוג (אפשר לחזור לזה)</button>
+						</div>
+					</form>
+				</details>
+				<div class="sl-row">
+					<button type="button" class="sl-btn" id="p_export">ייצוא התשובות והמשימות (JSON)</button>
+					<button type="button" class="sl-btn td-danger" id="p_erase">מחיקת כל התשובות והמשימות</button>
+				</div>
+			</section>
+
+			<!-- Reminders -->
+			<section class="sl-card" id="rem_box" aria-labelledby="rem_h">
+				<h2 id="rem_h">🔔 תזכורות במחשב</h2>
+				<p class="sl-note">
+					התראה של הדפדפן במחשב הזה, בשעה שתבחר, עם המשימות של היום. בלי שרת ובלי מעקב. הדפדפן צריך להיות פתוח
+					(או לרוץ ברקע) כדי שהתזכורת תופיע.
+				</p>
+				<form id="rem_form" class="td-form">
+					<label class="td-inline"><input type="checkbox" id="r_on" /> להפעיל תזכורת יומית</label>
+					<label for="r_time">שעה</label>
+					<input id="r_time" type="time" value="18:00" />
+					<fieldset>
+						<legend>בימים</legend>
+						<div class="sl-row" id="r_days"></div>
+					</fieldset>
+					<div class="td-grid">
+						<label for="r_qs">שעות שקט מ־</label>
+						<input id="r_qs" type="time" value="22:30" />
+						<label for="r_qe">עד</label>
+						<input id="r_qe" type="time" value="08:00" />
+						<label for="r_snooze">נודניק (דקות)</label>
+						<input id="r_snooze" type="number" min="5" max="240" step="5" value="30" />
+					</div>
+					<div class="sl-row">
+						<button type="submit" class="sl-btn td-primary">שמירת התזכורות</button>
+						<button type="button" class="sl-btn" id="r_test">שליחת תזכורת לניסיון</button>
+					</div>
+					<p class="sl-note" id="r_next" role="status" aria-live="polite"></p>
+				</form>
+			</section>
+
+			<!-- Phone -->
+			<section class="sl-card" id="ics_box" aria-labelledby="ics_h">
+				<h2 id="ics_h">📱 תזכורות בטלפון (קובץ יומן)</h2>
+				<p class="sl-note">
+					התוסף לא יכול לשלוח התראות לטלפון (Chrome בטלפון לא מריץ תוספים, ואין לנו שרת). במקום זה: מורידים
+					קובץ יומן (<bdi>.ics</bdi>) עם המשימות ומועדי ההגשה, ופותחים אותו בטלפון. היומן של הטלפון יזכיר לפי
+					ההתראות שבקובץ.
+				</p>
+				<form id="ics_form" class="td-form">
+					<label class="td-inline"
+						><input type="checkbox" id="x_missions" checked /> המשימות שלי ל־7 הימים הקרובים</label
+					>
+					<label class="td-inline"
+						><input type="checkbox" id="x_deadlines" checked /> מועדי ההגשה הקרובים (מהארגונית)</label
+					>
+					<label for="x_alarm">התראה לפני משימה</label>
+					<select id="x_alarm">
+						<option value="0">בזמן המשימה</option>
+						<option value="15" selected>15 דקות לפני</option>
+						<option value="60">שעה לפני</option>
+					</select>
+					<div class="sl-row">
+						<button type="submit" class="sl-btn td-primary">הורדת קובץ יומן</button>
+					</div>
+				</form>
+				<details>
+					<summary>איך מכניסים את הקובץ ליומן בטלפון</summary>
+					<ul class="td-help">
+						<li>
+							<b>iPhone:</b> שולחים את הקובץ לעצמך (מייל, AirDrop או iCloud Drive), פותחים אותו בטלפון ←
+							"הוסף הכול" ← בוחרים יומן.
+						</li>
+						<li>
+							<b>Android (יומן Google):</b> במחשב, ב-calendar.google.com ← הגדרות ← ייבוא וייצוא ← בוחרים
+							את הקובץ. האירועים יופיעו בטלפון דרך הסנכרון של Google.
+						</li>
+						<li>
+							זה ייבוא חד־פעמי: שינוי בתוסף לא מעדכן את היומן. אחרי שינויים מורידים קובץ חדש ומייבאים שוב
+							(יש יומנים שמעדכנים את אותן משימות, ויש שיציגו אותן פעמיים; אז מוחקים את הישנות). שעות בקובץ
+							נשמרות לפי השעון העולמי, כך שהן נכונות גם במעבר שעון.
+						</li>
+					</ul>
+				</details>
+			</section>
+		</main>
+	</body>
+</html>

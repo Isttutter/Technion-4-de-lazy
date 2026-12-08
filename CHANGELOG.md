@@ -18,6 +18,13 @@
   previous student's session, and a silent re-sign-in as someone else ends the session. New owner-only tool
   `scripts/register-outlook-app.sh` (Azure CLI) creates or updates the registration without secrets or `Mail.Send`.
   `npm run release:chrome` now refuses to package while the client ID is missing.
+- **New (optional): "היום" study planner.** A skippable questionnaire (courses from Moodle or added by hand,
+  courses you want help with, exams/deadlines, daily study time), a Today view with missions (complete, edit,
+  postpone, snooze, remove), imported assignments labelled with their real source and due date (from the
+  organizer's last sync), a small suggested plan that cites its reasons, opt-in desktop reminders (quiet hours,
+  snooze, one notification per slot, rescheduled on startup and every hour so time-zone and DST changes are
+  followed), and a calendar (.ics) export with alarms for the phone. All on-device; export and erase included.
+  Tests: `tests/unit/planner_core.test.ts`, `tests/e2e_today.py`.
 - **Fixed: formulas in AI-built study sites showed as red raw LaTeX** (e.g. a callout reading
   `\vec r(t)=\vec V t+\vec r\,′(t),\qquad …` in red while the equation below rendered fine). Every "build a study
   site" prompt (course, slides, Panopto, lecture video, page AI helper) now gives the AI fixed formula rules and the
