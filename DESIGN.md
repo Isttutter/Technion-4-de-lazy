@@ -68,6 +68,11 @@ only on that service's own button, with white or dark text that passes 4.5:1.
     | Course summary / plan / site sent to AI | plan (or pick exam date) → study site → download files       |
     | Slides or video preset sent to AI       | the next preset in that material's order (focus only)        |
     | Panopto transcript / preset             | summary, then the next preset (focus only)                   |
+    | Questionnaire saved                     | the suggested plan if any, else set up reminders             |
+    | Questionnaire skipped                   | add one mission yourself                                     |
+    | Mission done                            | the next open mission, or plan one for tomorrow              |
+    | Reminders turned on                     | send a test reminder                                         |
+    | Calendar file downloaded                | how to import it on the phone                                |
 
 - **Contact card:** Instagram and LinkedIn as plain links. It is separate from the donation card and is not
   addressed to any particular group of students.

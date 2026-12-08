@@ -132,6 +132,30 @@ Auto-login to Moodle, Panopto, SAP, CS sites and Grades · upcoming assignments 
 notifications · the **Organizer** that combines them all · Panopto upgrades (speed, volume boost, dark mode, course
 downloads) · GPA calculator · real-time buses · open restaurants · printing · course material downloads.
 
+### 📅 Today: missions, a small plan and reminders (optional)
+
+**"היום"** in the tools tab (or the welcome page) starts with a one-minute, skippable questionnaire: your courses
+(picked from the ones the extension knows from Moodle, or added by hand), courses you want extra help with, exams or
+deadlines you want to track, and how many minutes you can study on each weekday. Then the page shows:
+
+- **today's missions**: add, edit, mark done, move to tomorrow, snooze for an hour or remove;
+- **upcoming assignments** from the organizer's last sync (Moodle, WebWork, CS) and your own organizer items, each
+  labelled with its source and due date. Open the organizer once to sync; nothing is invented;
+- **a small suggested plan** that fits the time you chose for today and says why each item is there. Nothing is
+  added until you press "+ להוסיף".
+
+**Reminders on the computer** are off until you turn them on: time, days, quiet hours, snooze, and a test button.
+Each reminder time notifies at most once, a reminder hours late (computer asleep) is dropped, and the schedule is
+recomputed on browser start and every hour, so time-zone and daylight-saving changes are followed. The browser has to
+be running.
+
+**On the phone:** a Chrome extension can't notify a phone, and there's no server. Instead, download a calendar file
+(`.ics`) with your missions for the next 7 days and upcoming due dates, with alarms, and open it on the phone
+(iPhone: open the file → Add All; Android: import it at calendar.google.com → Settings → Import). It's a one-time
+import: after changes, download a new file (some calendars may then show duplicates).
+
+Everything stays in this browser. Export your answers and missions as JSON, or erase them all, from the page.
+
 ### ⏱️ Study mode: Pomodoro and on-device dictation
 
 **"מצב לימוד"** in the tools tab opens a Pomodoro timer and a dictation box.
@@ -225,7 +249,8 @@ The same extension runs outside desktop Chrome too:
 | **iPhone / iPad / Mac Safari** | On a Mac with Xcode: `npm run build:safari` builds an Xcode project. Open it, choose your iPhone and press Run, then turn it on in Settings → Apps → Safari → Extensions. Sharing it with others needs the Apple Developer Program and the App Store.            |
 
 On phones some features are limited: Safari on iPhone has no downloads API (files are saved one by one, without
-folders), and "Claude controls a tab" needs Claude Desktop on a computer.
+folders), "Claude controls a tab" needs Claude Desktop on a computer, and study reminders aren't reliable in phone
+browsers; use the calendar export on the "היום" page instead.
 
 ### Claude Desktop connector (optional)
 

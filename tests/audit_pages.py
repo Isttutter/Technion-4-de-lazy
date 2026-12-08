@@ -17,7 +17,7 @@ SHOTS = os.environ.get("SHOTS", tempfile.mkdtemp(prefix="audit-"))
 PAGES = sys.argv[1:] or ["popup.html", "options.html", "welcome.html", "p_about.html", "slides.html", "course.html",
                          "video.html", "focus.html", "organizer.html", "calculator.html", "p_buses.html", "p_food.html",
                          "p_downloads.html", "p_recordings.html", "p_cal_moodle.html", "p_cal_cs.html",
-                         "p_cal_webwork.html", "release_notes.html", "outlook_draft.html"]
+                         "p_cal_webwork.html", "release_notes.html", "outlook_draft.html", "today.html"]
 
 AUDIT = r"""() => {
 const vis = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e);

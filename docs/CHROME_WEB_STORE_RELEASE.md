@@ -68,6 +68,7 @@ Technion 4 de lazy — תוסף חינמי וקוד פתוח לסטודנטים 
 • פנופטו: הורדת הקלטות ותמלילים, ופאנל לימוד עם AI.
 • סיכום מצגות, PDF, תרגולים וספרים עם AI לבחירתך (Claude, ChatGPT, Gemini, Perplexity) — רק כשאתה לוחץ.
 • עיצוב מודרני למודל ומצב כהה לאתרי הטכניון (לא חובה).
+• דף "היום": משימות, תוכנית קטנה ותזכורות (לא חובה), וייצוא ליומן בטלפון.
 • מצב לימוד: פומודורו והכתבה על המכשיר. מחשבון ממוצע, אוטובוסים, מסעדות פתוחות, הדפסה.
 • Outlook: ניסוח תשובה עם AI, ושמירת טיוטות בחשבון (לא חובה, בהסכמה). התוסף לעולם לא שולח מייל.
 
@@ -86,6 +87,7 @@ affiliated with or endorsed by the Technion.
 • Panopto: download your lecture recordings and transcripts; a study panel with AI.
 • Summarize slides, PDFs, exercises and books with the AI you choose — only when you click.
 • Optional modern Moodle theme and dark mode for Technion sites.
+• "Today": missions, a small plan and optional reminders, with a calendar export for your phone.
 • Study mode (Pomodoro, on-device dictation), GPA calculator, buses, open restaurants, printing.
 • Outlook: draft a reply with AI, and optionally save drafts to your account with your consent. It never sends email.
 
@@ -139,9 +141,9 @@ the single purpose; not used to determine creditworthiness or for lending.
 | `storage`                                                                                    | Settings, saved login (local), assignment cache; Outlook tokens in session-only storage.                  |
 | `offscreen`                                                                                  | Parse Moodle/WebWork/CS pages (DOMParser) and play reminder sounds from the background.                   |
 | `tabs`                                                                                       | Open the extension's pages and the AI chat tab next to the current one; share one tab with Claude.        |
-| `notifications`                                                                              | Assignment, download and Pomodoro reminders.                                                              |
+| `notifications`                                                                              | Assignment, download, Pomodoro and opt-in study reminders.                                                |
 | `downloads`                                                                                  | Download course files and the user's own lecture recordings, in folders.                                  |
-| `alarms`                                                                                     | Periodic assignment refresh and the Pomodoro timer.                                                       |
+| `alarms`                                                                                     | Periodic assignment refresh, the Pomodoro timer and opt-in study reminders.                               |
 | `activeTab`                                                                                  | Capture the visible lecture frame when the user asks the AI about it.                                     |
 | `identity` (optional)                                                                        | Microsoft sign-in window for the optional Outlook drafts feature; requested only on "Connect".            |
 | `*://*.technion.ac.il/*`, Panopto host                                                       | Auto-login, assignments, downloads and study tools on Technion and Panopto pages.                         |
