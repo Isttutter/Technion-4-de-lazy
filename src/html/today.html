@@ -151,6 +151,38 @@
 				</div>
 			</section>
 
+			<!-- Attendance reminders -->
+			<section class="sl-card" id="att_box" aria-labelledby="att_h">
+				<h2 id="att_h">🎓 תזכורת לפני שיעור</h2>
+				<p class="sl-note">
+					מזינים שיעורים קבועים (יום, שעה וכמה דקות לפני), והדפדפן במחשב הזה מזכיר לך להגיע בזמן. רק תזכורת
+					להגיע — התוסף לא קורא, לא מסמן ולא משנה שום רישום נוכחות בשום מערכת, ואין שרת ואין מעקב. הדפדפן צריך
+					להיות פתוח (או לרוץ ברקע) כדי שההתראה תופיע.
+				</p>
+				<form id="att_form" class="td-form" aria-label="הוספת שיעור">
+					<div class="td-grid">
+						<label for="a_course">שם הקורס</label>
+						<input id="a_course" type="text" maxlength="80" placeholder='לדוגמה: מת"מ תרגול' required />
+						<label for="a_day">יום</label>
+						<select id="a_day"></select>
+						<label for="a_start">שעת התחלה</label>
+						<input id="a_start" type="time" required />
+						<label for="a_lead">להזכיר (דק' לפני)</label>
+						<input id="a_lead" type="number" min="0" max="180" step="5" value="15" />
+					</div>
+					<label class="td-inline"
+						><input type="checkbox" id="a_quiet" /> לא להזכיר בשעות השקט שהגדרת למטה</label
+					>
+					<div class="sl-row">
+						<button type="submit" class="sl-btn td-primary">הוספת שיעור</button>
+						<button type="button" class="sl-btn" id="a_test">תזכורת לניסיון</button>
+					</div>
+				</form>
+				<ul id="att_list" class="td-list" aria-label="שיעורים שהוגדרו"></ul>
+				<p id="att_empty" class="sl-note" hidden>עוד לא הוספת שיעורים.</p>
+				<p class="sl-note" id="a_next" role="status" aria-live="polite"></p>
+			</section>
+
 			<!-- Reminders -->
 			<section class="sl-card" id="rem_box" aria-labelledby="rem_h">
 				<h2 id="rem_h">🔔 תזכורות במחשב</h2>

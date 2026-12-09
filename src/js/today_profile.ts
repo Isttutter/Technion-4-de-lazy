@@ -212,8 +212,14 @@ $("p_export").addEventListener("click", () => {
 	msg("✓ הקובץ ירד. הוא נשאר אצלך; התוסף לא שולח אותו לשום מקום.");
 });
 $("p_erase").addEventListener("click", async () => {
-	if (!confirm("למחוק את כל תשובות השאלון, המשימות וההגדרות של התזכורות מהמכשיר הזה?")) return;
-	await chrome.storage.local.remove(["planner_profile", "planner_missions", "planner_reminder"]);
+	if (!confirm("למחוק את כל תשובות השאלון, המשימות, תזכורות השיעורים והגדרות התזכורות מהמכשיר הזה?")) return;
+	await chrome.storage.local.remove([
+		"planner_profile",
+		"planner_missions",
+		"planner_reminder",
+		"attendance_sessions",
+		"attendance_reminder",
+	]);
 	state.profile = null;
 	state.missions = [];
 	draft = emptyProfile(Date.now());

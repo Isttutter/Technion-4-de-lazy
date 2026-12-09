@@ -10,7 +10,7 @@
 		"48": "icons/brand/icon-48.png",
 		"128": "icons/brand/icon-128.png"
 	},
-	"version": "1.14.4",
+	"version": "1.14.5",
 	"manifest_version": 3,
 	"browser_specific_settings": {
 		"gecko": {

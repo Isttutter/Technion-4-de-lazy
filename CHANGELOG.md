@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.5
+
+- **🎓 תזכורת לפני שיעור (attendance reminders).** A new card on the **היום** page: enter your weekly classes
+  (course, day, start time, and how many minutes before to remind), and the browser on this computer pings you to
+  head over in time. Each class can opt into the quiet hours you already set, and a "test reminder" button shows what
+  it looks like. It is only a nudge to show up — the extension does **not** read, mark, or change any attendance
+  record in any system, there is no server and no tracking, and everything is stored on this device only. The
+  reminder fires at most once per class and is skipped if it is more than ~20 minutes late (the computer was asleep).
+- "Erase everything" on the **היום** page now also clears the class reminders.
+
 ## 1.14.4
 
 - **Outlook drafts work through the 📥 insert button only.** Saving a draft straight into the mailbox needs a

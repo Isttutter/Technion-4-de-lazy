@@ -174,17 +174,57 @@ async def main():
            and ics.count("BEGIN:VEVENT") == ics.count("END:VEVENT") >= 4 and "BEGIN:VALARM" in ics and "TRIGGER:-PT15M" in ics
            and "הגשה: תרגיל בית 3" in ics.replace("\r\n ", "") and "לקרוא פרק 4" in ics.replace("\r\n ", ""), ics[:300])
 
+        # Attendance reminders: add a weekly session via the form -> it stores and schedules a background alarm.
+        await pg.fill("#a_course", "תרגול בדיקות")
+        await pg.select_option("#a_day", "0")  # Sunday
+        await pg.fill("#a_start", "10:00")
+        await pg.fill("#a_lead", "20")
+        await pg.click("#att_form button[type=submit]")
+        await pg.wait_for_selector("#att_list li")
+        await asyncio.sleep(0.4)
+        sess = (await store(["attendance_sessions"]))["attendance_sessions"]
+        alarms = await sw.evaluate("chrome.alarms.getAll().then(a => a.map(x => x.name))")
+        ok("N_attendance_add_schedules", len(sess) == 1 and sess[0]["course"] == "תרגול בדיקות"
+           and sess[0]["lead"] == 20 and sess[0]["day"] == 0 and "tfdl_att_reminder" in alarms, [sess, alarms])
+        ok("N2_next_reminder_line", "התזכורת הבאה" in await pg.text_content("#a_next"))
+
+        # It owns exactly one data key and never reads or writes any attendance record anywhere.
+        keys = await sw.evaluate("chrome.storage.local.get(null).then(o => Object.keys(o))")
+        stray = [k for k in keys if "attend" in k.lower() and k not in ("attendance_sessions", "attendance_reminder")]
+        ok("N3_only_own_keys", "attendance_sessions" in keys and not stray, [keys, stray])
+
+        # A test reminder can be fired without error (notification may be unavailable headless; must not throw).
+        await pg.click("#a_test")
+        await asyncio.sleep(0.2)
+
+        # Disabling clears the alarm; deleting removes the session entirely.
+        await pg.click("#att_list li .sl-row button:first-child")  # השהיה
+        await asyncio.sleep(0.4)
+        al2 = await sw.evaluate("chrome.alarms.getAll().then(a => a.map(x => x.name))")
+        ok("O_disable_clears_alarm", "tfdl_att_reminder" not in al2, al2)
+        await pg.click("#att_list li .sl-row button:last-child")  # מחיקה
+        await asyncio.sleep(0.3)
+        sess2 = (await store(["attendance_sessions"]))["attendance_sessions"]
+        ok("P_delete_removes_session", sess2 == [] and await pg.is_visible("#att_empty"), sess2)
+
         # JSON export, then erase everything.
         async with pg.expect_download() as dj:
             await pg.click("#p_export")
         exported = json.load(open(await (await dj.value).path(), encoding="utf-8"))
         ok("J_export_json", exported["profile"]["status"] == "complete" and len(exported["missions"]) >= 3)
+        # Re-add a session so the erase below can prove it clears attendance too.
+        await pg.fill("#a_course", "שיעור לפני מחיקה")
+        await pg.fill("#a_start", "09:00")
+        await pg.click("#att_form button[type=submit]")
+        await pg.wait_for_selector("#att_list li")
+
         await pg.click("#p_erase")
         await asyncio.sleep(0.6)
-        st = await store(["planner_profile", "planner_missions", "planner_reminder"])
+        st = await store(["planner_profile", "planner_missions", "planner_reminder", "attendance_sessions", "attendance_reminder"])
         alarms = await sw.evaluate("chrome.alarms.getAll().then(a => a.map(x => x.name))")
-        ok("K_erase_removes_all_and_stops_reminders", st == {} and not any(a.startswith("tfdl_plan") for a in alarms)
-           and await pg.is_visible("#first_box"), [st, alarms])
+        ok("K_erase_removes_all_and_stops_reminders", st == {}
+           and not any(a.startswith("tfdl_plan") or a.startswith("tfdl_att") for a in alarms)
+           and await pg.is_visible("#first_box") and await pg.is_visible("#att_empty"), [st, alarms])
 
         unnamed = await pg.evaluate("[...document.querySelectorAll('button, input, select')].filter(e => !(e.getAttribute('aria-label') || e.labels?.length || e.textContent.trim() || e.closest('label'))).map(e => e.id || e.outerHTML.slice(0, 60))")
         ok("L_controls_named", not unnamed, unnamed)

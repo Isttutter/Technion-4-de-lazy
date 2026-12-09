@@ -25,7 +25,7 @@ python3 tests/e2e_downloads.py     # batch downloads keep going after a failed f
 python3 tests/e2e_control.py       # "let Claude control a tab" (needs node and bridge/node_modules: cd bridge && npm ci)
 python3 tests/e2e_panels.py        # keyboard/screen-reader basics of the in-page panels
 python3 tests/e2e_math.py          # formulas in AI-built study sites (needs node_modules/katex: npm ci)
-python3 tests/e2e_today.py         # "היום": questionnaire, missions, reminder alarms/notifications, .ics export
+python3 tests/e2e_today.py         # "היום": questionnaire, missions, reminder alarms/notifications, attendance reminders, .ics export
 python3 tests/e2e_tablet.py        # Android tablets: popup fills the width and scrolls, finger-sized controls, desktop unchanged
 ```
 

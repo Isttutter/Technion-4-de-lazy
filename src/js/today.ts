@@ -24,6 +24,7 @@ import {
 import {showNext} from "./next_step";
 import {$, btn, courseName, el, fmt, imported, msg, saveMissions, setRender, state, syncedAt, uid} from "./today_state";
 import {fillReminderForm, openQuestionnaire, renderQuestionnaire, renderReminderStatus} from "./today_profile";
+import {initAttendance} from "./today_attendance";
 
 /* ---------------- render ---------------- */
 
@@ -276,6 +277,7 @@ $("ics_form").addEventListener("submit", (e) => {
 $<HTMLInputElement>("m_date").value = localDay(Date.now());
 renderQuestionnaire();
 fillReminderForm();
+void initAttendance();
 setRender(render);
 render();
 if (new URLSearchParams(location.search).get("q") === "1") openQuestionnaire();
