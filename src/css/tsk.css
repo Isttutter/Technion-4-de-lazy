@@ -218,6 +218,22 @@ html .wrapper {
 	max-width: 360px;
 }
 
+/* Android tablets/phones open the toolbar popup as a full tab. There it should fill the screen and scroll. A real
+   desktop popup is only as wide as its content (360px) and uses a mouse, so this never applies to it. */
+@media (min-width: 520px) and (pointer: coarse) {
+	html:has(body > .wrapper),
+	html body:has(> .wrapper) {
+		overflow: auto;
+		height: auto;
+	}
+
+	html .wrapper {
+		width: auto;
+		max-width: 720px;
+		margin-inline: auto;
+	}
+}
+
 html .wrapper::after {
 	display: none;
 }
@@ -1237,7 +1253,9 @@ html .tsk-charity-btns {
 
 html .screens .tsk-charity-btns a,
 html .tsk-charity-btns a {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	margin: 0;
 	padding: 8px 10px;
 	border: 1px solid var(--tsk-border);
@@ -1525,4 +1543,19 @@ html .tsk-social-jobs {
 html .tsk-social-jobs a {
 	color: var(--tsk-accent-text);
 	font-weight: 600;
+}
+
+/* Touch screens (Android tablets and phones): finger-sized controls on every extension page. tsk.css is only added to
+   the extension's own pages, never to Moodle or other sites. */
+@media (pointer: coarse) {
+	html
+		body
+		:is(button, select, .sl-btn, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])) {
+		min-height: 44px !important;
+	}
+
+	html body input:is([type="checkbox"], [type="radio"]) {
+		width: 22px;
+		height: 22px;
+	}
 }

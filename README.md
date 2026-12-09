@@ -280,7 +280,8 @@ The same extension runs outside desktop Chrome too:
 | **Android**                    | Browsers that run Chrome extensions, such as **Lemur** or **Quetta**, install it from the Chrome Web Store (or Lemur from a `.crx` file). **Firefox for Android** works once the add-on is on addons.mozilla.org. Chrome for Android doesn't support extensions. |
 | **iPhone / iPad / Mac Safari** | On a Mac with Xcode: `npm run build:safari` builds an Xcode project. Open it, choose your iPhone and press Run, then turn it on in Settings → Apps → Safari → Extensions. Sharing it with others needs the Apple Developer Program and the App Store.            |
 
-On phones some features are limited: Safari on iPhone has no downloads API (files are saved one by one, without
+On Android tablets and phones the toolbar popup opens as a full page, laid out for touch. On phones some features are
+limited: Safari on iPhone has no downloads API (files are saved one by one, without
 folders), "Claude controls a tab" needs Claude Desktop on a computer, and study reminders aren't reliable in phone
 browsers; use the calendar export on the "היום" page instead.
 
