@@ -64,9 +64,11 @@ async function setup() {
 	(document.getElementById("video_study") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/video.html"})
 	);
-	(document.getElementById("outlook_draft") as HTMLAnchorElement).addEventListener("click", () =>
-		chrome.tabs.create({url: "../html/outlook_draft.html"})
-	);
+	// The account-based drafts page exists only in builds with a Microsoft app (config/outlook.json clientId).
+	const outlookDraftLink = document.getElementById("outlook_draft") as HTMLAnchorElement;
+	if (__OUTLOOK__.clientId)
+		outlookDraftLink.addEventListener("click", () => chrome.tabs.create({url: "../html/outlook_draft.html"}));
+	else outlookDraftLink.remove();
 	(document.getElementById("today_view") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/today.html"})
 	);

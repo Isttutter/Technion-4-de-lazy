@@ -30,9 +30,9 @@ reproducible: the same source gives the same SHA-256 (fixed file order and times
 
 Outlook drafts: each student signs in with their own Technion account through **one** app registration that the
 publisher creates once (`scripts/register-outlook-app.sh`, [OUTLOOK_SETUP.md](OUTLOOK_SETUP.md)), using the **store**
-extension ID for the redirect URI. `npm run release:chrome` refuses to package while `config/outlook.json` has no client
-ID. To publish deliberately without the feature, set `TFDL_ALLOW_UNCONFIGURED_OUTLOOK=1`; the page then says "not
-configured".
+extension ID for the redirect URI. While `config/outlook.json` has no client ID, the build leaves the feature
+out (no button or popup link, and no `identity` or Graph permission in the manifest), so the store listing needs no
+`identity` justification; `npm run release:chrome` checks that these are really gone.
 
 Before uploading, test the exact zip: unzip it to a folder → `chrome://extensions` → Developer mode → Load unpacked.
 
@@ -179,7 +179,7 @@ No remote code; no analytics; no servers of our own. Source code: <repo URL>. Li
 - [ ] Unzipped and loaded the exact zip in Chrome; popup, Settings and one Technion page work; no errors on
       `chrome://extensions`.
 - [ ] If Outlook drafts are configured: redirect URI for the **store** ID registered; manual test in
-      [OUTLOOK_SETUP.md](OUTLOOK_SETUP.md) §5 done with a real account. If not configured: the page says so.
+      [OUTLOOK_SETUP.md](OUTLOOK_SETUP.md) §5 done with a real account. If not configured: no draft button in the Outlook panel, no link in the popup, and no `identity` permission in the zip.
 - [ ] `PRIVACY.md` matches what the build does, and its public URL works.
 - [ ] Screenshots regenerated from this build and reviewed.
 - [ ] Listing, privacy answers and permission justifications above pasted; nothing claims an approval,

@@ -26,7 +26,7 @@ jobs:
             - run: npm test
             - name: Production build + Chrome Web Store package checks
               # CI is not a release: allow a package without the publisher's Outlook client id.
-              run: npm run build && TFDL_ALLOW_UNCONFIGURED_OUTLOOK=1 npm run package:chrome
+              run: npm run build && npm run package:chrome
             - name: Keep the Chrome zip from this run (expires; not a release)
               uses: actions/upload-artifact@v4
               with:

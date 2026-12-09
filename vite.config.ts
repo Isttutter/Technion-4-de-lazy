@@ -129,6 +129,16 @@ function brandManifest(text: string): string {
 	else delete m.homepage_url;
 	m.action.default_title = brand.name;
 	m.browser_specific_settings.gecko.id = brand.geckoId;
+	// Without a Microsoft app (config/outlook.json clientId), the Outlook-drafts-through-the-account feature is off:
+	// don't ship the optional permissions it alone would use. The "📥 insert into Outlook draft" button needs neither.
+	if (!outlook.clientId) {
+		m.optional_permissions = (m.optional_permissions ?? []).filter((p: string) => p !== "identity");
+		m.optional_host_permissions = (m.optional_host_permissions ?? []).filter(
+			(h: string) => !h.startsWith("https://graph.microsoft.com/")
+		);
+		if (!m.optional_permissions.length) delete m.optional_permissions;
+		if (!m.optional_host_permissions.length) delete m.optional_host_permissions;
+	}
 	return JSON.stringify(m, null, "\t");
 }
 

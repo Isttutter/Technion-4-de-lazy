@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.14.4
+
+- **Outlook drafts work through the 📥 insert button only.** Saving a draft straight into the mailbox needs a
+  Microsoft app registration, and the Technion directory does not let students create one. Until a Microsoft app ID
+  is set in `config/outlook.json`, the build now leaves that feature out completely: no "📝 save as draft through
+  the account" button in the Outlook panel, no "Outlook drafts" link in the popup, and the optional `identity` and
+  Microsoft Graph permissions are dropped from the manifest. Writing a reply or a new email and pasting it into an
+  Outlook draft with "📥 הכנס לטיוטה ב-Outlook" works as before, and still never sends.
+- `npm run package:chrome` no longer refuses a build without a Microsoft app ID; it checks instead that the
+  feature is really off.
+- Setting an app ID later (`scripts/register-outlook-app.sh`, or by hand) turns the feature back on with no code
+  changes.
+
 ## 1.14.3
 
 - The **"💼 מחפשים משרה בסטארטאפ? כתבו לי ב־LinkedIn"** line is back in the popup, welcome and About pages. It now

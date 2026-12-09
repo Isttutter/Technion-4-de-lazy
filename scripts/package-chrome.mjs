@@ -30,15 +30,20 @@ const manifest = JSON.parse(fs.readFileSync(path.join(dist, "manifest.json"), "u
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const changelogTop = /^## (\d+\.\d+\.\d+)/m.exec(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"))?.[1];
 
-// Outlook drafts must not ship silently unconfigured: every student needs the publisher's shared app registration.
+// Outlook drafts through the account need the publisher's shared Microsoft app (config/outlook.json clientId).
+// Without one the feature is switched off in the build (entry points hidden, `identity` and Graph access dropped from
+// the manifest) and the "📥 insert into Outlook draft" button covers drafts on its own. Check that it really is off.
 const outlook = outlookConfig(root);
 if (!outlook.clientId) {
-	const msg =
-		"Outlook drafts are not configured (config/outlook.json clientId is empty), so students couldn't connect. " +
-		"Run scripts/register-outlook-app.sh (docs/OUTLOOK_SETUP.md), or set TFDL_ALLOW_UNCONFIGURED_OUTLOOK=1 to " +
-		"package anyway (the page then says 'not configured').";
-	if (process.env.TFDL_ALLOW_UNCONFIGURED_OUTLOOK === "1") console.warn(`⚠ ${msg}`);
-	else fail(msg);
+	const leftovers = [
+		...(manifest.optional_permissions ?? []).filter((p) => p === "identity"),
+		...(manifest.optional_host_permissions ?? []).filter((h) => h.startsWith("https://graph.microsoft.com/")),
+	];
+	if (leftovers.length)
+		fail(`Outlook drafts are off (no clientId) but the manifest still asks for: ${leftovers.join(", ")}`);
+	console.log(
+		"ℹ Outlook drafts through the account: off (no clientId in config/outlook.json); the 📥 insert button works without it."
+	);
 }
 const builtPage = path.join(dist, "js", "outlook_draft.js");
 if (outlook.clientId && fs.existsSync(builtPage) && !fs.readFileSync(builtPage, "utf8").includes(outlook.clientId))

@@ -219,9 +219,10 @@ be shared — shows the exact draft for review, and saves it to your **Drafts** 
 - **Your mailbox only.** Delegated access to `/me` (the signed-in student's own mailbox); no shared or service
   account. Sign-in is restricted to the Technion tenant, and sessions never carry over between students.
 - **One-time publisher setup.** The publisher registers one shared Microsoft app (`scripts/register-outlook-app.sh`)
-  and its public client ID goes in `config/outlook.json`. The repository doesn't have that ID yet, so the page says
-  "not configured" until then: [docs/OUTLOOK_SETUP.md](docs/OUTLOOK_SETUP.md). Technion may also require an
-  administrator to approve the app before students can connect.
+  and its public client ID goes in `config/outlook.json`. The repository doesn't have that ID (the Technion directory
+  doesn't let students register apps), so builds leave this feature out entirely (no button, no link, no `identity`
+  or Graph permission) and the 📥 insert button is the way to make drafts: [docs/OUTLOOK_SETUP.md](docs/OUTLOOK_SETUP.md).
+  Technion may also require an administrator to approve the app before students can connect.
 
 ### ✉️ Draft an email to a lecturer
 
@@ -325,27 +326,27 @@ and [docs/CHROME_WEB_STORE_RELEASE.md](docs/CHROME_WEB_STORE_RELEASE.md).
 
 ### Project layout
 
-| Path                                          | What                                                                             |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `brand.json`                                  | Name, author, description and donation causes; the build injects them everywhere |
-| `src/manifest.json`                           | Extension manifest (MV3)                                                         |
-| `src/html/popup.html`                         | Popup: tools, useful links, donate card                                          |
-| `src/js/`                                     | TypeScript: popup, options, Organizer, content scripts, service worker           |
-| `src/js/ai_helper.ts`                         | "Ask the AI" button                                                              |
-| `src/js/panopto_study.ts`                     | Panopto download / transcript / NotebookLM panel                                 |
-| `src/js/ai_control.ts`, `src/js/ai_bridge.ts` | "Let Claude control this tab" (page side + background side)                      |
-| `src/js/site_dark.ts`                         | Dark mode for Technion sites                                                     |
-| `src/js/site_meta.ts`                         | Optional site theme + modern Moodle theme toggle (+ course-sidebar position)     |
-| `src/js/focus.ts`, `src/js/pomo.ts`           | Study mode: Pomodoro timer and on-device dictation                               |
-| `src/css/tsk.css`                             | Extension design system (tokens + components, light and dark)                    |
-| `src/css/moodle_theme.css`                    | Modern Moodle theme (see [DESIGN.md](DESIGN.md) §10)                             |
-| `src/js/outlook.ts`                           | Outlook on the web: "✨ נסח תשובה" AI button                                     |
-| `src/js/outlook_graph.ts`, `outlook_draft.ts` | Optional Outlook drafts (Microsoft Graph, draft-only) and its page               |
-| `config/outlook.json`                         | Microsoft app registration for Outlook drafts (empty = not configured)           |
-| `tests/`                                      | Unit tests (`tests/unit`) and browser tests with local fixtures (no real data)   |
-| `scripts/`                                    | Chrome Web Store packaging, store screenshots, Safari build                      |
-| `docs/`                                       | Release, store and Outlook setup guides                                          |
-| `bridge/`                                     | Claude Desktop / Claude Code connector (MCP server, packed as `.mcpb`)           |
+| Path                                          | What                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `brand.json`                                  | Name, author, description and donation causes; the build injects them everywhere      |
+| `src/manifest.json`                           | Extension manifest (MV3)                                                              |
+| `src/html/popup.html`                         | Popup: tools, useful links, donate card                                               |
+| `src/js/`                                     | TypeScript: popup, options, Organizer, content scripts, service worker                |
+| `src/js/ai_helper.ts`                         | "Ask the AI" button                                                                   |
+| `src/js/panopto_study.ts`                     | Panopto download / transcript / NotebookLM panel                                      |
+| `src/js/ai_control.ts`, `src/js/ai_bridge.ts` | "Let Claude control this tab" (page side + background side)                           |
+| `src/js/site_dark.ts`                         | Dark mode for Technion sites                                                          |
+| `src/js/site_meta.ts`                         | Optional site theme + modern Moodle theme toggle (+ course-sidebar position)          |
+| `src/js/focus.ts`, `src/js/pomo.ts`           | Study mode: Pomodoro timer and on-device dictation                                    |
+| `src/css/tsk.css`                             | Extension design system (tokens + components, light and dark)                         |
+| `src/css/moodle_theme.css`                    | Modern Moodle theme (see [DESIGN.md](DESIGN.md) §10)                                  |
+| `src/js/outlook.ts`                           | Outlook on the web: "✨ נסח תשובה" AI button                                          |
+| `src/js/outlook_graph.ts`, `outlook_draft.ts` | Optional Outlook drafts (Microsoft Graph, draft-only) and its page                    |
+| `config/outlook.json`                         | Microsoft app registration for Outlook drafts (empty = feature left out of the build) |
+| `tests/`                                      | Unit tests (`tests/unit`) and browser tests with local fixtures (no real data)        |
+| `scripts/`                                    | Chrome Web Store packaging, store screenshots, Safari build                           |
+| `docs/`                                       | Release, store and Outlook setup guides                                               |
+| `bridge/`                                     | Claude Desktop / Claude Code connector (MCP server, packed as `.mcpb`)                |
 
 ### Contributing
 

@@ -276,10 +276,15 @@
 				</div>
 				<div class="tsk-ow-fine">התוסף לא שולח את המייל — הוא רק כותב טיוטה. בדקו ושלחו בעצמכם.</div>
 			</div>
-			<div class="tsk-ow-draft">
+			${
+				// Only in builds with a Microsoft app (config/outlook.json clientId); otherwise "📥" above does the job.
+				__OUTLOOK__.clientId
+					? `<div class="tsk-ow-draft">
 				<button type="button" class="tsk-ow-todraft">📝 לשמור תשובה כטיוטה ב-Outlook דרך החשבון…</button>
 				<small>פותח דף של התוסף שמתחבר לחשבון (בהסכמתך), קורא רק את המייל הזה כשתלחצו, ושומר טיוטה. לא שולח.</small>
-			</div>`;
+			</div>`
+					: ""
+			}`;
 		document.body.appendChild(pop);
 		const $ = <T extends HTMLElement>(s: string) => pop.querySelector(s) as T;
 		const toEl = $<HTMLInputElement>(".tsk-ow-to");
@@ -469,7 +474,7 @@
 
 		// Opens the drafts page. Nothing from the email is passed here: the background takes only the open message's
 		// id from this tab's address, and the page reads it from the mailbox only when the user clicks there.
-		$<HTMLButtonElement>(".tsk-ow-todraft").addEventListener("click", async () => {
+		pop.querySelector<HTMLButtonElement>(".tsk-ow-todraft")?.addEventListener("click", async () => {
 			const r = (await chrome.runtime.sendMessage({type: "tfdl_open_outlook_draft"}).catch(() => null)) as {
 				ok?: boolean;
 			} | null;

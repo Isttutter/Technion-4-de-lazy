@@ -17,8 +17,8 @@ account, shared mailbox, application permission or admin credential: every token
 student who signed in, and every Graph call addresses `/me`, which is that student's own mailbox.
 
 Current state of this repository: `config/outlook.json` has the **Technion tenant** set and **no client ID yet**
-(`$clientIdTodo`). Until the publisher adds it, the page says "not configured", and `npm run release:chrome` refuses
-to build a store package (set `TFDL_ALLOW_UNCONFIGURED_OUTLOOK=1` to override deliberately).
+(`$clientIdTodo`). Until the publisher adds it, builds leave the feature out (no button, no popup link, no `identity` or
+Graph permission); drafts are made with the 📥 insert button instead. Adding the ID turns it back on.
 
 > Nothing here is a secret. The Application (client) ID is a public identifier. A browser extension cannot keep a
 > secret, so this flow uses **PKCE without a client secret**. Never create or paste a client secret for this app.
@@ -151,7 +151,7 @@ Automated, no Microsoft account needed:
 npm test                                   # unit tests: consent, PKCE/state/nonce, two separate students, /me only,
                                            # session isolation, wrong tenant, explicit read, edit-before-create,
                                            # expiry, 401, disconnect, and no send endpoint/scope
-npm run build                              # normal build -> the page must show "not configured"
+npm run build                              # normal build -> no draft button/link, no identity permission
 npm run test:e2e:build                     # test build with a fake client id -> .test-dist/
 CHROME="<Chrome for Testing binary>" python3 tests/e2e_outlook_draft.py   # page vs. a fake Graph
 ```

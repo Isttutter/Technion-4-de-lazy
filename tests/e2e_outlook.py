@@ -117,22 +117,31 @@ async def main():
         for x in new5:
             try: await x.close()
             except Exception: pass
-        # N: "save as draft" opens the drafts page with only the open message's id (from the tab address), and
-        #    reads nothing from the mailbox by itself.
+        # N: "save as draft through the account". Builds without a Microsoft app ID (the store build) must not show
+        #    it at all; builds with one open the drafts page with only the open message's id, reading nothing itself.
         mid = "AAQkADAwATM0MDAAMS1iNmIyLTBjNzctMDACLTAwCgAQAJ3x"
         pg6 = await ctx.new_page(); pg6.on("pageerror", lambda e: errs.append(str(e)))
         await pg6.goto(f"{OUTLOOK}/mail/inbox/id/{mid}"); await pg6.wait_for_timeout(800)
         await pg6.evaluate("document.getElementById('tsk-ow-btn').click()"); await pg6.wait_for_timeout(200)
-        before6 = set(id(x) for x in ctx.pages)
-        await pg6.evaluate("document.querySelector('.tsk-ow-todraft').click()"); await pg6.wait_for_timeout(1000)
-        new6 = [x for x in ctx.pages if id(x) not in before6]
-        url6 = next((x.url for x in new6 if "outlook_draft.html" in x.url), "")
-        ok("N_draft_page_opens_with_id_only", url6.startswith(f"chrome-extension://{eid}/html/outlook_draft.html?mid=")
-           and unquote(url6.split("mid=", 1)[1]) == mid, url6)
+        has_draft = await pg6.evaluate("!!document.querySelector('.tsk-ow-todraft')")
+        mf = json.load(open(os.path.join(DIST, "manifest.json"), encoding="utf-8"))
+        asks_identity = "identity" in mf.get("optional_permissions", [])
+        if not has_draft:
+            ok("N_no_draft_button_without_app", not asks_identity and not any(
+                h.startswith("https://graph.microsoft.com/") for h in mf.get("optional_host_permissions", [])),
+               {"optional": mf.get("optional_permissions"), "hosts": mf.get("optional_host_permissions")})
+            ok("N_insert_still_there", await pg6.evaluate("!!document.querySelector('.tsk-ow-insert')"), "")
+        else:
+            before6 = set(id(x) for x in ctx.pages)
+            await pg6.evaluate("document.querySelector('.tsk-ow-todraft').click()"); await pg6.wait_for_timeout(1000)
+            new6 = [x for x in ctx.pages if id(x) not in before6]
+            url6 = next((x.url for x in new6 if "outlook_draft.html" in x.url), "")
+            ok("N_draft_page_opens_with_id_only", asks_identity and url6.startswith(
+                f"chrome-extension://{eid}/html/outlook_draft.html?mid=") and unquote(url6.split("mid=", 1)[1]) == mid, url6)
+            for x in new6:
+                try: await x.close()
+                except Exception: pass
         ok("N_no_graph_traffic", not any("graph.microsoft.com" in u for u in external), [u for u in external if "graph" in u])
-        for x in new6:
-            try: await x.close()
-            except Exception: pass
         ok("F_no_stray_external", not external, external[:5])
         ok("G_no_page_errors", not errs, errs[:5])
         print(json.dumps(R, ensure_ascii=False, indent=1))
