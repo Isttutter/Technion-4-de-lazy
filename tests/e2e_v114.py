@@ -84,7 +84,7 @@ async def main():
         pop = watch(await ctx.new_page(), 'popup')
         await pop.goto(f'chrome-extension://{eid}/html/popup.html'); await pop.wait_for_timeout(600)
         html = await pop.content()
-        ok('A_no_instagram_linkedin', 'instagram.com' not in html and 'linkedin.com' not in html)
+        ok('A_instagram_only', 'instagram.com/liad_simchony' in html and 'linkedin.com' not in html)
         links = await pop.evaluate("[...document.querySelectorAll('.tsk-charity a')].map(a=>[a.href,a.target,a.rel])")
         ok('A_charity_two_links', len(links) == 2 and all(l[1] == '_blank' and 'noopener' in l[2] for l in links), links)
         ok('A_charity_hosts', {urllib.parse.urlparse(l[0]).hostname for l in links} == {'secure.cardcom.solutions', 'yedidim-inz.org.il'})

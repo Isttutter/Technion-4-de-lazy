@@ -10,7 +10,9 @@
 		"url": "https://paypal.me/LiadSimchony",
 		"label": "☕ תמיכה דרך PayPal"
 	},
-	"social": {},
+	"social": {
+		"instagram": "https://www.instagram.com/liad_simchony"
+	},
 	"charities": [
 		{
 			"name": "פורום יהלומי קרב (יהלומים לחיים)",

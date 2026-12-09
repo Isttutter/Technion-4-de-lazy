@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.1
+
+- The Instagram link is back in the popup, welcome and About pages ("found a bug or have an idea? DM me"). LinkedIn
+  and the LinkedIn jobs line stay removed.
+
 ## 1.14.0
 
 - **Outlook email assistant ("✨ עוזר מיילים")**: the panel now has **reply** and **new email** modes, an AI picker,
