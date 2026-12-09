@@ -25,7 +25,7 @@ try {
 } catch {
 	// malformed → no button
 }
-const social: {instagram?: string; linkedin?: string} = brand.social ?? {};
+const social: {instagram?: string; linkedin?: string; jobs?: string} = brand.social ?? {};
 const okSocial = (u: string | undefined, host: string) => {
 	try {
 		const x = new URL(u ?? "");
@@ -38,7 +38,9 @@ const okSocial = (u: string | undefined, host: string) => {
 function socialCard(): string {
 	const ig = okSocial(social.instagram, "instagram.com");
 	const li = okSocial(social.linkedin, "linkedin.com");
-	if (!ig && !li) return "";
+	// "Looking for a startup job?" line. Uses social.jobs (LinkedIn) when set, so it can show without a LinkedIn button.
+	const jobsUrl = okSocial(social.jobs, "linkedin.com") || li;
+	if (!ig && !li && !jobsUrl) return "";
 	const links = [
 		ig
 			? `<a href="${escapeHTML(ig)}" target="_blank" rel="noopener noreferrer" class="ig" aria-label="Instagram (נפתח בלשונית חדשה)">Instagram</a>`
@@ -48,8 +50,8 @@ function socialCard(): string {
 			: "",
 	].join("");
 	// Startup-jobs line: points to LinkedIn only, promises nothing.
-	const jobs = li
-		? `<div class="tsk-social-jobs">💼 מחפשים משרה בסטארטאפ? <a href="${escapeHTML(li)}" target="_blank" rel="noopener noreferrer">כתבו לי ב־LinkedIn</a>.</div>`
+	const jobs = jobsUrl
+		? `<div class="tsk-social-jobs">💼 מחפשים משרה בסטארטאפ? <a href="${escapeHTML(jobsUrl)}" target="_blank" rel="noopener noreferrer">כתבו לי ב־LinkedIn</a>.</div>`
 		: "";
 	return `<div class="tsk-social"><div class="tsk-social-text">מצאת באג, חסר קורס או יש לך רעיון? אפשר לכתוב לי ב־DM 🙂</div><div class="tsk-social-btns">${links}</div>${jobs}</div>`;
 }

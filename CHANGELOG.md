@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.3
+
+- The **"💼 מחפשים משרה בסטארטאפ? כתבו לי ב־LinkedIn"** line is back in the popup, welcome and About pages. It now
+  has its own setting (`social.jobs` in `brand.json`), so it shows without bringing back the separate LinkedIn button.
+
 ## 1.14.2
 
 - **Android tablets and phones.** Browsers there (Quetta, Lemur and others that install Chrome Web Store extensions)
