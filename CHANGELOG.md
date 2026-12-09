@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.14.2
+
+- **Android tablets and phones.** Browsers there (Quetta, Lemur and others that install Chrome Web Store extensions)
+  open the toolbar popup as a full tab. It used to stay a narrow 360px strip on one side and could not scroll, so the
+  tools lower down were unreachable. On touch screens it now fills the width (up to 720px), centred, and scrolls.
+- **Finger-sized controls** on every extension page on touch screens (at least 44px tall; bigger checkboxes).
+- Desktop is unchanged: these rules apply only to touch screens wider than the popup.
+- The charity buttons' text is now vertically centred.
+
+## 1.14.1
+
+- The Instagram link is back in the popup, welcome and About pages ("found a bug or have an idea? DM me"). LinkedIn
+  and the LinkedIn jobs line stay removed.
+
 ## 1.14.0
 
 - **Outlook email assistant ("✨ עוזר מיילים")**: the panel now has **reply** and **new email** modes, an AI picker,

@@ -26,6 +26,7 @@ python3 tests/e2e_control.py       # "let Claude control a tab" (needs node and 
 python3 tests/e2e_panels.py        # keyboard/screen-reader basics of the in-page panels
 python3 tests/e2e_math.py          # formulas in AI-built study sites (needs node_modules/katex: npm ci)
 python3 tests/e2e_today.py         # "היום": questionnaire, missions, reminder alarms/notifications, .ics export
+python3 tests/e2e_tablet.py        # Android tablets: popup fills the width and scrolls, finger-sized controls, desktop unchanged
 ```
 
 Branded Google Chrome (137+) ignores `--load-extension`, so point `CHROME` at Chrome for Testing or Chromium, e.g. the
