@@ -14,9 +14,35 @@
 				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
 				<div>
 					<h1>מצב לימוד</h1>
-					<div class="sl-sub">טיימר פומודורו והכתבה קולית. הכול נשאר במחשב שלך.</div>
+					<div class="sl-sub">מוזיקה מרגיעה, טיימר פומודורו והכתבה קולית. הכול נשאר במחשב שלך.</div>
 				</div>
 			</header>
+
+			<section class="sl-card" id="calm" aria-labelledby="calm-h">
+				<h2 id="calm-h">🎵 מוזיקה מרגיעה ללמידה</h2>
+				<div class="sl-row">
+					<button class="sl-btn" id="calm_play" type="button" aria-pressed="false">▶️ נגן ברצף</button>
+					<label
+						>עוצמה
+						<input
+							type="range"
+							id="calm_vol"
+							min="0"
+							max="100"
+							step="1"
+							value="50"
+							aria-label="עוצמת המוזיקה"
+					/></label>
+					<label><input type="checkbox" id="calm_rain" /> צלילי גשם</label>
+				</div>
+				<div class="sl-status" id="calm_status" aria-live="polite">
+					מוזיקה רגועה למדיטציה ולמידה, מתנגנת שוב ושוב.
+				</div>
+				<p class="sl-note">
+					המוזיקה נוצרת בזמן אמת במחשב שלך (Web Audio) — בלי קבצים, בלי הורדות ובלי אינטרנט. היא ממשיכה להתנגן
+					כל עוד הלשונית הזו פתוחה.
+				</p>
+			</section>
 
 			<section class="sl-card" aria-labelledby="pomo-h">
 				<h2 id="pomo-h">⏱️ פומודורו</h2>

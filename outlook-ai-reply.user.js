@@ -34,16 +34,28 @@
 		"\n\nכתוב/כתבי את התשובה בעברית תקנית מימין לשמאל. עטוף/עטפי כל מונח באנגלית, מספר או כתובת בתוך משפט עברי כך שלא יהפוך את סדר המילים.";
 
 	const PROVIDERS = {
-		claude: {name: "Claude", url: (q) => (q ? "https://claude.ai/new?q=" + encodeURIComponent(q) : "https://claude.ai/new")},
-		chatgpt: {name: "ChatGPT", url: (q) => (q ? "https://chatgpt.com/?q=" + encodeURIComponent(q) : "https://chatgpt.com/")},
+		claude: {
+			name: "Claude",
+			url: (q) => (q ? "https://claude.ai/new?q=" + encodeURIComponent(q) : "https://claude.ai/new"),
+		},
+		chatgpt: {
+			name: "ChatGPT",
+			url: (q) => (q ? "https://chatgpt.com/?q=" + encodeURIComponent(q) : "https://chatgpt.com/"),
+		},
 		gemini: {name: "Gemini", url: () => "https://gemini.google.com/app"},
-		perplexity: {name: "Perplexity", url: (q) => (q ? "https://www.perplexity.ai/search?q=" + encodeURIComponent(q) : "https://www.perplexity.ai/")},
+		perplexity: {
+			name: "Perplexity",
+			url: (q) =>
+				q ? "https://www.perplexity.ai/search?q=" + encodeURIComponent(q) : "https://www.perplexity.ai/",
+		},
 		copy: {name: "העתקה בלבד", url: null},
 	};
 
 	const get = (k, d) => {
 		try {
-			return typeof GM_getValue === "function" ? GM_getValue(k, d) : JSON.parse(localStorage.getItem("tsk_" + k) ?? "null") ?? d;
+			return typeof GM_getValue === "function"
+				? GM_getValue(k, d)
+				: (JSON.parse(localStorage.getItem("tsk_" + k) ?? "null") ?? d);
 		} catch {
 			return d;
 		}
@@ -80,11 +92,15 @@
 
 	// Never read the compose editor, a text box, or our own UI — only the received message.
 	function inEditable(e) {
-		return e.closest('[contenteditable="true"], [role="textbox"], textarea, input, .tsk-ow-pop, #tsk-ow-btn') != null;
+		return (
+			e.closest('[contenteditable="true"], [role="textbox"], textarea, input, .tsk-ow-pop, #tsk-ow-btn') != null
+		);
 	}
 
 	function captureEmail() {
-		const subjEl = document.querySelector('[role="main"] [role="heading"], [aria-label^="Subject"], [aria-label^="נושא"]');
+		const subjEl = document.querySelector(
+			'[role="main"] [role="heading"], [aria-label^="Subject"], [aria-label^="נושא"]'
+		);
 		const subject = (subjEl?.textContent ?? document.title.replace(/\s*[-|–].*$/, "")).replace(/\s+/g, " ").trim();
 		// 1) The selection is the most reliable source and works whatever Outlook's markup is.
 		const sel = (window.getSelection()?.toString() ?? "").trim();
@@ -143,7 +159,10 @@
 		document.querySelector(".tsk-ow-pop")?.remove();
 		const cap = captureEmail();
 		const providerBtns = Object.keys(PROVIDERS)
-			.map((k) => `<button type="button" data-p="${k}"${k === provider ? ' class="on"' : ""}>${PROVIDERS[k].name}</button>`)
+			.map(
+				(k) =>
+					`<button type="button" data-p="${k}"${k === provider ? ' class="on"' : ""}>${PROVIDERS[k].name}</button>`
+			)
 			.join("");
 		const pop = document.createElement("div");
 		pop.className = "tsk-ow-pop";
@@ -179,7 +198,9 @@
 
 		const paint = () => {
 			pop.querySelectorAll(".tsk-ow-tone button").forEach((b) => b.classList.toggle("on", b.dataset.t === tone));
-			pop.querySelectorAll(".tsk-ow-prov button").forEach((b) => b.classList.toggle("on", b.dataset.p === provider));
+			pop.querySelectorAll(".tsk-ow-prov button").forEach((b) =>
+				b.classList.toggle("on", b.dataset.p === provider)
+			);
 			goBtn.textContent = provider === "copy" ? "✂️ העתק הוראה" : `✨ נסח ב-${PROVIDERS[provider].name}`;
 		};
 		paint();

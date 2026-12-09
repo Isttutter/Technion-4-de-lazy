@@ -156,6 +156,30 @@ import: after changes, download a new file (some calendars may then show duplica
 
 Everything stays in this browser. Export your answers and missions as JSON, or erase them all, from the page.
 
+### 🎵 Calm study music
+
+**"מוזיקה מרגיעה ללמידה"** in the popup opens the study page with a calm, meditative soundtrack that plays on repeat:
+soft pad chords, gentle chimes and optional rain. It is generated live on your computer with the Web Audio API, so
+there are no audio files, no downloads and no network requests. Volume and rain are remembered.
+
+### 📚 Summarize every file in a Moodle topic
+
+Each course topic with two or more files gets **"✨ סכם את כל הקבצים בנושא (N)"**. It pulls the text out of every
+PDF / PowerPoint / Word file in that topic, merges them into one text file (each file under its own header), and lets
+you send it to the AI in one click: full solutions, a summary, flashcards and a quiz, a study site, and more.
+
+### 🤖 NotebookLM video through Claude Code
+
+On a Panopto recording and on the summary page, **"🤖 סרטון ב־NotebookLM דרך Claude Code"** downloads the transcript
+(or the material) to your Downloads and copies a ready prompt. In a terminal, run `cd ~/Downloads && claude`, paste,
+and press Enter: Claude Code uses its NotebookLM connector to create a notebook, add the source and generate a Video
+Overview. A browser extension can't open a terminal or talk to MCP by itself, so this is a one-paste handoff.
+
+### 🔀 Pick the AI anywhere
+
+Every AI panel (the floating "שאל AI" panel, the Panopto study panel, the summary page and the Outlook assistant) has a
+one-tap picker: Claude, ChatGPT, Gemini, Perplexity or copy-only. The choice is saved for the whole extension.
+
 ### ⏱️ Study mode: Pomodoro and on-device dictation
 
 **"מצב לימוד"** in the tools tab opens a Pomodoro timer and a dictation box.
@@ -166,11 +190,19 @@ Everything stays in this browser. Export your answers and missions as JSON, or e
   never a cloud fallback. If local recognition isn't available for your language, it stays off and says so. No audio
   is kept.
 
-### ✉️ AI email writer in Outlook
+### ✉️ AI email assistant in Outlook
 
-On Outlook on the web (outlook.cloud.microsoft, outlook.office.com, outlook.office365.com, outlook.live.com), a floating **"נסח תשובה"** button drafts a reply to the open email in the tone you choose,
-using your selected AI. It shows you the captured email text first (editable), sends it to the AI only on your click,
-and never sends the email itself. Site permissions: `outlook.cloud.microsoft`, `outlook.office.com`, `outlook.office365.com`, `outlook.live.com`. Toggle in Settings.
+On Outlook on the web (`outlook.cloud.microsoft`, `outlook.office.com`, `outlook.office365.com`, `outlook.live.com`), a
+floating **"✨ עוזר מיילים"** button opens a panel with two modes:
+
+- **Reply**: reads the open email (your selection first, otherwise the reading pane — never your own draft) into an
+  editable box, and asks your chosen AI to draft a reply in the tone you pick.
+- **New email**: type in one line what the email should say (and optionally to whom), and the AI drafts it.
+
+Copy the AI's draft and press **"📥 הכנס לטיוטה ב-Outlook"**. It is placed into Outlook's reply box (the reply is
+opened for you if needed), or a new prefilled Outlook draft opens. **It never presses Send**: you review and send it
+yourself. This needs no Microsoft app registration. Choose the AI (Claude / ChatGPT / Gemini / Perplexity / copy) right
+in the panel. Toggle in Settings.
 
 ### 📝 Save Outlook drafts (optional)
 
@@ -328,7 +360,9 @@ Bug reports and pull requests are welcome. Please run `npm run check` before ope
 The extension is free and will stay free. Donations unlock nothing. If it saved you time, you can leave a one-time
 tip through PayPal from the About page or the popup. Payment happens on PayPal's site, never inside the extension.
 The button appears only when `brand.json` → `coffee.url` is an `https://paypal.me/…` link (here:
-[paypal.me/LiadSimchony](https://paypal.me/LiadSimchony)). Forks set their own.
+[paypal.me/LiadSimchony](https://paypal.me/LiadSimchony)). Forks set their own. The popup and About page also link to
+two veteran causes — **פורום יהלומי קרב (יהלומים לחיים)** and **ארגון נכי צה״ל (ידידי הארגון)** — opening their own
+donation pages; charity links must be on the host allowlist in `vite.config.ts`.
 
 ## Privacy
 

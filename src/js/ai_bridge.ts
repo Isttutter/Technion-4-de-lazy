@@ -383,6 +383,25 @@ if (IS_BACKGROUND)
 					});
 					return {ok: true};
 				}
+				case "tfdl_open_slides_multi": {
+					// From the Moodle "✨ סכם את כל הקבצים בנושא" button: summarize several files of one topic together.
+					const raw = Array.isArray(message.files) ? (message.files as {u?: unknown; t?: unknown}[]) : [];
+					const files = raw
+						.map((f) => ({u: String(f.u ?? ""), t: String(f.t ?? "").slice(0, 200)}))
+						.filter((f) => /^https:\/\/([a-z0-9-]+\.)*technion\.ac\.il\//i.test(f.u))
+						.slice(0, 40);
+					if (!files.length) return {ok: false, error: "no files"};
+					const q = new URLSearchParams({
+						m: JSON.stringify(files),
+						t: String(message.title ?? "").slice(0, 200),
+					});
+					await chrome.tabs.create({
+						url: chrome.runtime.getURL(`html/slides.html?${q}`),
+						index: sender.tab ? sender.tab.index + 1 : undefined,
+						openerTabId: sender.tab?.id,
+					});
+					return {ok: true};
+				}
 				case "tfdl_capture_visible": {
 					// Fallback when a video's pixels can't be read directly. Only for Technion / Panopto tabs.
 					const u = sender.tab?.url ?? "";

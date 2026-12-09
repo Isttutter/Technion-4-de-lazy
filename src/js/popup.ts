@@ -73,6 +73,10 @@ async function setup() {
 	(document.getElementById("focus_mode") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/focus.html"})
 	);
+	// Calm music lives in the study page so it keeps playing after the popup closes.
+	(document.getElementById("calm_music") as HTMLAnchorElement).addEventListener("click", () =>
+		chrome.tabs.create({url: "../html/focus.html#calm"})
+	);
 	// Tools that open an inner popup page (p_<id>.html). Matched by id, not position, so new items can't shift them.
 	const innerPages = new Set(["cal_moodle", "cal_cs", "cal_webwork", "recordings", "buses", "food", "downloads"]);
 	for (const link of Array.from(toolLinks)) {

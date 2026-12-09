@@ -12,10 +12,21 @@
 	type Segment = {start: number; text: string};
 	type Provider = "claude" | "chatgpt" | "gemini" | "perplexity" | "copy";
 
-	const {ai_provider, ai_hebrew_rtl} = (await chrome.storage.local.get({
+	const stored = (await chrome.storage.local.get({
 		ai_provider: "claude",
 		ai_hebrew_rtl: true,
 	})) as {ai_provider: Provider; ai_hebrew_rtl: boolean};
+	const {ai_hebrew_rtl} = stored;
+	const PROVIDER_KEYS: Provider[] = ["claude", "chatgpt", "gemini", "perplexity", "copy"];
+	const PROVIDER_NAME: Record<Provider, string> = {
+		claude: "Claude",
+		chatgpt: "ChatGPT",
+		gemini: "Gemini",
+		perplexity: "Perplexity",
+		copy: "העתקה",
+	};
+	// Switchable right in the panel (inline picker); saved to the same setting the whole extension uses.
+	let ai_provider: Provider = PROVIDER_KEYS.includes(stored.ai_provider) ? stored.ai_provider : "claude";
 	// Same rules as the hebrew-rtl skill: keep Hebrew documents right-to-left even when a line starts in English.
 	const RTL_RULES = ai_hebrew_rtl
 		? `\n\nכללי עברית מימין לשמאל (חובה בכל מסמך, אתר או קובץ שתיצור):
@@ -263,6 +274,9 @@ hr{border:0;border-top:1px solid var(--d);margin:10px 0}
 .nx{position:relative;background:var(--soft);border-inline-start:3px solid var(--a);border-radius:8px;padding:8px 10px;padding-inline-end:30px;margin:0 0 8px;font-size:12px;line-height:1.5}
 .nx[hidden]{display:none}.nx .b{margin-top:6px}
 .nx-x{position:absolute;inset-block-start:4px;inset-inline-end:4px;border:0;background:none;color:var(--m);cursor:pointer;font-size:13px;width:24px;height:24px;border-radius:50%}
+.prov{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;align-items:center;font-size:12px;color:var(--m)}
+.prov button{border:1px solid var(--d);border-radius:999px;background:var(--s2);color:var(--t);font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer}
+.prov button.sel{background:var(--a);border-color:var(--a);color:#fff}
 code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6px;margin:2px 0;direction:ltr;unicode-bidi:isolate;font-size:11px;word-break:break-all}
 </style>
 <div class="wrap">
@@ -277,18 +291,39 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
   <div class="nx" id="nx" role="status" aria-live="polite" hidden><button class="nx-x" id="nx_x" type="button" aria-label="סגירת ההצעה">✕</button><b>הצעד הבא: </b><span id="nx_t"></span><br><button class="b" id="nx_go" type="button"></button></div>
   <hr>
   <h4>ללמוד עם AI</h4>
+  <div class="prov" id="prov" role="group" aria-label="לאיזה AI לשלוח">AI:</div>
   <div class="row"><button class="b p full" id="now">📸 הסבר לי מה רואים עכשיו</button></div>
   <div class="row" id="presets"></div>
   <hr>
   <h4>סרטונים</h4>
   <div class="row">
    <button class="b p full" id="nlm">🎥 NotebookLM — סרטון/פודקאסט מההרצאה</button>
+   <button class="b p full" id="nlmcc">🤖 סרטון ב־NotebookLM דרך Claude Code (אוטומטי)</button>
    <button class="b full" id="lemo">🎞️ סרטון מתקדם (Claude Code)</button>
   </div>
   <div class="help" id="help"></div>
  </div>
 </div>`;
 	const $ = <T extends HTMLElement>(i: string) => root.getElementById(i) as T;
+	const provBox = root.getElementById("prov")!;
+	const paintProv = () =>
+		provBox.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+			b.classList.toggle("sel", b.dataset.k === ai_provider);
+			b.setAttribute("aria-pressed", String(b.dataset.k === ai_provider));
+		});
+	for (const k of PROVIDER_KEYS) {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.dataset.k = k;
+		b.textContent = PROVIDER_NAME[k];
+		b.addEventListener("click", () => {
+			ai_provider = k;
+			void chrome.storage.local.set({ai_provider: k});
+			paintProv();
+		});
+		provBox.appendChild(b);
+	}
+	paintProv();
 	const st = $("st"),
 		help = $("help");
 	const status = (msg: string, kind: "" | "ok" | "err" = "") => {
@@ -577,14 +612,14 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 		cached ??= await getTranscript();
 		const near = cached.segments.filter((s) => Math.abs(s.start - t) <= 90);
 		const prompt =
-			`זו הקלטה של הרצאה בטכניון ("${lectureTitle()}"). עצרתי ברגע ${mmss(t)}.\n` +
-			(shot
-				? "מצורפת תמונת מסך של מה שרואים עכשיו. "
-				: "לא הצלחתי לצלם את המסך (ייתכן שהסרטון מוגן) — הסתמך על התמליל. ") +
-			"הסבר לי מה מוצג על המסך עכשיו (נוסחאות, תרשים, קוד או שקף): מה כל חלק אומר, ואם זו דוגמה או תרגיל — פתור והסבר צעד אחר צעד. " +
-			"בסוף תן 2 שאלות קצרות לבדוק שהבנתי, עם תשובות." +
-			RTL_RULES +
-			(near.length ? `\n\n---\nמה המרצה אומר סביב הרגע הזה:\n${transcriptText(near)}` : "");
+			`זו הקלטה של הרצאה בטכניון ("${lectureTitle()}"). עצרתי ברגע ${mmss(t)}.\n${
+				shot
+					? "מצורפת תמונת מסך של מה שרואים עכשיו. "
+					: "לא הצלחתי לצלם את המסך (ייתכן שהסרטון מוגן) — הסתמך על התמליל. "
+			}הסבר לי מה מוצג על המסך עכשיו (נוסחאות, תרשים, קוד או שקף): מה כל חלק אומר, ואם זו דוגמה או תרגיל — פתור והסבר צעד אחר צעד. ` +
+			`בסוף תן 2 שאלות קצרות לבדוק שהבנתי, עם תשובות.${
+				RTL_RULES
+			}${near.length ? `\n\n---\nמה המרצה אומר סביב הרגע הזה:\n${transcriptText(near)}` : ""}`;
 		await sendToAI(prompt, shot ? shot.frames : []);
 	});
 
@@ -598,6 +633,29 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 		showHelp(
 			'<b>ב־NotebookLM:</b><br>1. <b>Create new</b> (מחברת חדשה)<br>2. הוסף מקור: העלה את קובץ ה־txt שהורד, או <b>Copied text</b> והדבק<br>3. בחלונית <b>Studio</b>: <b>Video Overview</b> לסרטון, <b>Audio Overview</b> לפודקאסט, וגם כרטיסיות ובוחן<br><br>יש לך Claude Desktop עם המחבר? בקש מ־Claude: <i>"קח את התמליל מהלשונית וצור ממנו סרטון ב־NotebookLM"</i>.'
 		);
+	});
+
+	// NotebookLM through Claude Code: download the transcript + copy a ready prompt for Claude Code in the terminal,
+	// which builds the notebook and the Video Overview through its NotebookLM MCP connector. (A browser extension can't
+	// open a terminal or reach MCP itself.) Kept in sync with notebookLmClaudeCodePrompt() in ai_shared.ts.
+	$("nlmcc").addEventListener("click", async () => {
+		const text = await transcriptOrExplain();
+		if (!text) return;
+		const title = lectureTitle();
+		const file = `${safeName(title)} - תמליל.txt`;
+		saveFile(file, text);
+		const prompt = `Use my NotebookLM MCP connector to build study material from a Technion lecture recording.
+1. Create a new NotebookLM notebook named "${title}".
+2. Add the file "${file}" from my Downloads folder (~/Downloads) as a source. If Chrome renamed it (e.g. "… (1).txt"), use the newest matching file.
+3. Wait until the source has finished processing.
+4. In Studio, generate a Video Overview in Hebrew for a university student: the main ideas, then the worked examples, step by step.
+5. When it is ready, give me the notebook link. Also offer an Audio Overview and flashcards.
+If the NotebookLM connector is not set up in Claude Code yet, stop and tell me exactly how to add it — do not upload the file anywhere else.`;
+		const ok = await copy(prompt);
+		showHelp(
+			'<b>NotebookLM דרך Claude Code:</b><br>התמליל ירד להורדות והבקשה הועתקה.<br>1. פתחו את הטרמינל והריצו: <code dir="ltr">cd ~/Downloads &amp;&amp; claude</code><br>2. הדביקו (⌘/Ctrl+V) ולחצו Enter — Claude Code ייצור מחברת ב־NotebookLM, יעלה את התמליל ויבנה סרטון.<br>צריך פעם אחת לחבר את מחבר NotebookLM ל־Claude Code; אם הוא לא מחובר, Claude יסביר איך.'
+		);
+		status(ok ? "✓ הבקשה ל־Claude Code הועתקה" : "ההעתקה נכשלה — נסו שוב", ok ? "ok" : "err");
 	});
 
 	$("lemo").addEventListener("click", async () => {

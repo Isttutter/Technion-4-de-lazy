@@ -18,3 +18,4 @@ safari/
 .claude/settings.local.json
 .claude-flow/
 .DS_Store
+__pycache__/
