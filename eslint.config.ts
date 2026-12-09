@@ -44,7 +44,7 @@ export default tseslint.config(
 	},
 	{
 		// Tampermonkey userscripts get these from the userscript manager.
-		files: ["userscripts/**/*.js"],
+		files: ["userscripts/**/*.js", "*.user.js"],
 		languageOptions: {globals: {GM_getValue: "readonly", GM_setValue: "readonly"}},
 	}
 );

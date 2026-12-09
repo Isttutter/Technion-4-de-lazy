@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.14.0
+
+- **Outlook email assistant ("✨ עוזר מיילים")**: the panel now has **reply** and **new email** modes, an AI picker,
+  and **"📥 הכנס לטיוטה ב-Outlook"**, which puts the AI's draft into Outlook's reply box (opening the reply if
+  needed) or opens a new prefilled Outlook draft. It works without any Microsoft app registration and **never
+  presses Send**. The account-based "📝 לשמור תשובה כטיוטה" (Microsoft Graph) button from 1.13.0 is still there. Drafts
+  are asked for as plain text in RTL Hebrew so they paste cleanly. The panel never reads your own draft or signature
+  as "the email", and says what will be sent, and to which AI, before you click.
+- **🎵 Calm study music** on repeat in the study page (popup shortcut): pads, chimes and optional rain, generated on
+  the device with Web Audio. No files, no network, no new permissions.
+- **📚 "✨ סכם את כל הקבצים בנושא"** on every Moodle topic with 2+ files: extracts and merges all their text and sends
+  it to the AI as one `.txt`.
+- **🤖 NotebookLM through Claude Code** on Panopto and the summary page: downloads the transcript/material and copies
+  a ready prompt that has Claude Code's NotebookLM connector build a notebook and a Video Overview.
+- **🔀 One-tap AI picker** on the Panopto study panel and the summary page.
+- **Removed** the Instagram / LinkedIn contact card and the LinkedIn jobs line.
+- **CI was red on `main`**: the root copy of `outlook-ai-reply.user.js` failed the format check, and lint flagged its
+  Tampermonkey globals. Formatted it and gave `*.user.js` at the root the same globals as `userscripts/`.
+- Tests: `tests/e2e_v114.py` (popup, music, Outlook insert/new draft that never clicks Send, topic summary, the Claude
+  Code handoff, AI pickers, no unexpected network).
+
 ## 1.13.0
 
 - **New (optional): save Outlook drafts.** A new page, "טיוטות ב-Outlook" (from the popup, Settings, or the

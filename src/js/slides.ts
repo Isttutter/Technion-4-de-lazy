@@ -1,6 +1,14 @@
 // "Summarize this presentation" page: loads a Moodle PDF / PPTX / DOCX with the user's own login,
 // extracts its text in the browser and hands it to the chosen AI with a ready prompt.
-import {type Provider, RTL_RULES, copyText, openAIWithFiles, sendToAI, toBase64} from "./ai_shared";
+import {
+	type Provider,
+	RTL_RULES,
+	copyText,
+	notebookLmClaudeCodePrompt,
+	openAIWithFiles,
+	sendToAI,
+	toBase64,
+} from "./ai_shared";
 import {type Extracted, MIME, UNIT_NAME, extractText, fetchFile, isTechnionUrl} from "./office_text";
 const EXT: Record<Extracted["kind"], string> = {
 	pdf: "pdf",
@@ -20,6 +28,14 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 
 const params = new URLSearchParams(location.search);
 const srcUrl = params.get("u") ?? "";
+// Multi-file mode ("✨ סכם את כל הקבצים בנושא"): a JSON list of {u: url, t: title} from one Moodle topic.
+let multi: {u: string; t: string}[] = [];
+try {
+	const m = JSON.parse(params.get("m") ?? "[]") as {u?: string; t?: string}[];
+	if (Array.isArray(m)) multi = m.map((f) => ({u: String(f.u ?? ""), t: String(f.t ?? "")})).filter((f) => f.u);
+} catch {
+	multi = [];
+}
 let title = (params.get("t") ?? "").trim();
 
 const settings = (await chrome.storage.local.get({ai_provider: "claude", ai_hebrew_rtl: true, theme: "auto"})) as {
@@ -131,11 +147,44 @@ const msg = (text: string, err = false) => {
 	m.classList.toggle("err", err);
 };
 
+/* Inline AI picker — saved to the same setting the whole extension uses. */
+const PROVIDER_NAME: Record<Provider, string> = {
+	claude: "Claude",
+	chatgpt: "ChatGPT",
+	gemini: "Gemini",
+	perplexity: "Perplexity",
+	copy: "העתקה",
+};
+{
+	const box = $("prov");
+	const keys = Object.keys(PROVIDER_NAME) as Provider[];
+	if (!keys.includes(settings.ai_provider)) settings.ai_provider = "claude";
+	const paint = () =>
+		box.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+			b.classList.toggle("sel", b.dataset.k === settings.ai_provider);
+			b.setAttribute("aria-pressed", String(b.dataset.k === settings.ai_provider));
+		});
+	for (const k of keys) {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.dataset.k = k;
+		b.textContent = PROVIDER_NAME[k];
+		b.addEventListener("click", () => {
+			settings.ai_provider = k;
+			void chrome.storage.local.set({ai_provider: k});
+			paint();
+		});
+		box.appendChild(b);
+	}
+	paint();
+}
+
 let extracted: Extracted | null = null;
 // The original file, so image-only slides can be sent to the AI as the file itself (Claude/ChatGPT read the pictures).
 let fileBuf: ArrayBuffer | null = null;
 let fileName = "";
 let fileMode = false; // true when the file is (almost) only images, so there's no useful text to send
+let isMulti = false; // several files of one Moodle topic, merged into one text
 
 function showWork(ex: Extracted, name: string) {
 	extracted = ex;
@@ -148,7 +197,7 @@ function showWork(ex: Extracted, name: string) {
 		`${ex.kind.toUpperCase()}${single ? "" : ` · ${ex.units} ${unit}`}${name ? ` · ${name}` : ""}`;
 	const textChars = ex.text.replace(/--- (שקף|עמוד|פרק) \S+ ---/g, "").replace(/\s/g, "").length;
 	const mostlyImages = !single && ex.units > 0 && ex.emptyUnits / ex.units >= 0.5;
-	fileMode = ex.kind === "image" || textChars < 15 || mostlyImages;
+	fileMode = !isMulti && (ex.kind === "image" || textChars < 15 || mostlyImages);
 	if (fileMode) {
 		status(
 			`🖼️ ${
@@ -342,6 +391,34 @@ $("nlm").addEventListener("click", async () => {
 	msg("✓ הטקסט הורד והועתק. ב־NotebookLM: מחברת חדשה ← הוסף מקור (העלאה או Copied text) ← Studio.");
 });
 
+$("nlmcc").addEventListener("click", async () => {
+	if (!extracted) return;
+	let file: string;
+	if (fileMode) file = downloadOriginal();
+	else {
+		saveTxt();
+		file = `${title.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 100) || "חומר"} - טקסט.txt`;
+	}
+	const kindEn: Record<Kind, string> = {
+		pptx: "slide deck",
+		pdf: "PDF",
+		docx: "Word document",
+		epub: "e-book",
+		ipynb: "Jupyter notebook",
+		text: "text/code file",
+		html: "Moodle page",
+		image: "image",
+	};
+	const what = isMulti ? "course topic (several files merged into one text file)" : kindEn[extracted.kind];
+	const ok = await copyText(notebookLmClaudeCodePrompt(title || "Study material", file, what));
+	msg(
+		ok
+			? `✓ "${file}" ירד והבקשה ל־Claude Code הועתקה. בטרמינל: cd ~/Downloads && claude ← הדביקו ← Enter.`
+			: "ההעתקה נכשלה — נסו שוב.",
+		!ok
+	);
+});
+
 async function handleBuffer(buf: ArrayBuffer, name: string) {
 	status("מחלץ טקסט…");
 	try {
@@ -379,7 +456,60 @@ drop.addEventListener("drop", async (e) => {
 	if (f) await handleBuffer(await f.arrayBuffer(), f.name);
 });
 
-if (!srcUrl) {
+/** Fetches every file of a Moodle topic, extracts the text, and shows them as ONE material (one .txt for the AI). */
+async function loadMulti(list: {u: string; t: string}[]) {
+	drop.hidden = true;
+	const parts: string[] = [];
+	const failed: string[] = [];
+	const kinds = new Map<Kind, number>();
+	let units = 0;
+	let empty = 0;
+	for (let i = 0; i < list.length; i++) {
+		const f = list[i];
+		status(`מחלץ טקסט מקובץ ${i + 1} מתוך ${list.length}: ${f.t || "קובץ"}…`);
+		if (!isTechnionUrl(f.u)) {
+			failed.push(f.t || f.u);
+			continue;
+		}
+		try {
+			const {buf, name} = await fetchFile(f.u);
+			const ex = await extractText(buf, name);
+			const text = ex.text.trim();
+			if (!text || ex.kind === "image") {
+				failed.push(`${f.t || name} (תמונות בלבד)`);
+				continue;
+			}
+			kinds.set(ex.kind, (kinds.get(ex.kind) ?? 0) + 1);
+			units += ex.units;
+			empty += ex.emptyUnits;
+			parts.push(`=== קובץ ${parts.length + 1}: ${f.t || name} ===\n${text}`);
+		} catch (e) {
+			failed.push(`${f.t || "קובץ"}${String(e).includes("login") ? " (צריך להתחבר למודל)" : ""}`);
+		}
+	}
+	if (!parts.length) {
+		status(
+			`לא הצלחתי לחלץ טקסט מאף קובץ בנושא${failed.length ? `: ${failed.join(", ")}` : ""}. ודא שאתה מחובר למודל ונסה שוב.`,
+			true
+		);
+		drop.hidden = false;
+		return;
+	}
+	const kind = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
+	const header = `${parts.length} קבצים מהנושא "${title || "נושא במודל"}" — כל קובץ מתחיל בשורת === קובץ N ===.\n\n`;
+	isMulti = true;
+	showWork({text: header + parts.join("\n\n"), units, kind, emptyUnits: empty}, `${parts.length} קבצים`);
+	$("attach").hidden = true; // there's no single original file to send
+	if (failed.length)
+		status(
+			`✓ חולץ טקסט מ־${parts.length} מתוך ${list.length} קבצים. דילגתי על: ${failed.join(", ")}. בחר מה לעשות — כל הקבצים יישלחו יחד כקובץ טקסט אחד.`
+		);
+	else status(`✓ חולץ טקסט מכל ${parts.length} הקבצים בנושא. בחר מה לעשות — הם יישלחו יחד כקובץ טקסט אחד.`);
+}
+
+if (multi.length) {
+	await loadMulti(multi.slice(0, 40));
+} else if (!srcUrl) {
 	status("בחר קובץ מהמחשב (מצגת, PDF, תרגול, ספר, מחברת או קוד), או לחץ על ✨ סכם ליד חומר במודל.");
 	drop.hidden = false;
 } else if (!isTechnionUrl(srcUrl)) {

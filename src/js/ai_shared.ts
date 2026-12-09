@@ -121,3 +121,16 @@ export function downloadBlob(data: BlobPart, name: string, mime: string) {
 	a.click();
 	setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+/** Prompt for Claude Code (in the user's terminal) to build a NotebookLM notebook + Video Overview through its
+ * NotebookLM MCP connector. The extension only prepares this text and downloads the source file — it can't open a
+ * terminal or talk to MCP itself. Kept in sync with the copy inside panopto_study.ts (content scripts can't import). */
+export function notebookLmClaudeCodePrompt(notebook: string, file: string, kind: string): string {
+	return `Use my NotebookLM MCP connector to build study material from a Technion ${kind}.
+1. Create a new NotebookLM notebook named "${notebook}".
+2. Add the file "${file}" from my Downloads folder (~/Downloads) as a source. If Chrome renamed it (e.g. "… (1).txt"), use the newest matching file.
+3. Wait until the source has finished processing.
+4. In Studio, generate a Video Overview in Hebrew for a university student: the main ideas, then the worked examples, step by step.
+5. When it is ready, give me the notebook link. Also offer an Audio Overview and flashcards.
+If the NotebookLM connector is not set up in Claude Code yet, stop and tell me exactly how to add it — do not upload the file anywhere else.`;
+}

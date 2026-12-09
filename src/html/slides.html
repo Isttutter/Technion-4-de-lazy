@@ -28,6 +28,7 @@
 
 			<section class="sl-card" id="work" hidden>
 				<h2 id="work-title">מה לעשות עם המצגת?</h2>
+				<div class="sl-prov" id="prov" role="group" aria-label="לאיזה AI לשלוח"><span>שלח אל:</span></div>
 				<div class="sl-presets" id="presets"></div>
 				<div class="sl-row">
 					<button class="sl-btn" id="copy">📋 העתק את הטקסט</button>
@@ -40,6 +41,13 @@
 						📎 שלח את הקובץ עצמו (כולל תמונות)
 					</button>
 					<button class="sl-btn" id="nlm">🎙️ NotebookLM</button>
+					<button
+						class="sl-btn"
+						id="nlmcc"
+						title="מוריד את החומר ומעתיק בקשה מוכנה ל־Claude Code בטרמינל, שתבנה מחברת וסרטון ב־NotebookLM"
+					>
+						🤖 סרטון ב־NotebookLM דרך Claude Code
+					</button>
 				</div>
 				<div class="sl-msg" id="msg"></div>
 				<details id="textbox">

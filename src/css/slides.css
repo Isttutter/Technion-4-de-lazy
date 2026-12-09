@@ -305,3 +305,35 @@ html #status.sl-status.err {
 	outline: 3px solid var(--tsk-accent);
 	outline-offset: 2px;
 }
+
+/* Inline AI picker */
+.sl-prov {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: var(--tsk-muted);
+}
+
+.sl-prov button {
+	padding: 4px 12px;
+	border: 1px solid var(--tsk-border, #d0d2d6);
+	border-radius: 999px;
+	background: var(--tsk-surface-2);
+	color: inherit;
+	font: 600 13px/1.5 inherit;
+	cursor: pointer;
+}
+
+.sl-prov button.sel {
+	border-color: var(--tsk-accent);
+	background: var(--tsk-accent);
+	color: #fff;
+}
+
+.sl-prov button:focus-visible {
+	outline: 3px solid var(--tsk-accent);
+	outline-offset: 2px;
+}

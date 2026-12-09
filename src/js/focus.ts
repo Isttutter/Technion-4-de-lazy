@@ -14,6 +14,7 @@ import {
 	POMO_DEFAULT,
 } from "./pomo.js";
 import {resolveTheme} from "./utils.js";
+import {CalmMusic} from "./calm_music.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const {theme} = (await chrome.storage.local.get({theme: "auto"})) as {theme: "light" | "dark" | "auto"};
@@ -39,7 +40,7 @@ function render() {
 	$<HTMLInputElement>("pomo_long").value = String(pomo.long);
 	$<HTMLInputElement>("pomo_every").value = String(pomo.every);
 	$<HTMLInputElement>("pomo_notify").checked = pomo.notify;
-	document.title = `${pomo.running ? fmt(remaining()) + " · " : ""}מצב לימוד`;
+	document.title = `${pomo.running ? `${fmt(remaining())} · ` : ""}מצב לימוד`;
 }
 
 async function commit(p: Pomo) {
@@ -239,3 +240,51 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", stop);
 
 void checkLocal();
+
+/* ---------------- Calm study music ---------------- */
+// Generated on this device (see calm_music.ts). Playback needs a click (browser autoplay rules), so opening the page
+// from the popup's music shortcut scrolls here and highlights the play button rather than starting sound by itself.
+const music = new CalmMusic();
+const calmBtn = $("calm_play");
+const calmStatus = (t: string) => ($("calm_status").textContent = t);
+const savedCalm = (await chrome.storage.local.get({calm_vol: 50, calm_rain: false})) as {
+	calm_vol: number;
+	calm_rain: boolean;
+};
+$<HTMLInputElement>("calm_vol").value = String(savedCalm.calm_vol);
+$<HTMLInputElement>("calm_rain").checked = savedCalm.calm_rain;
+music.volume = savedCalm.calm_vol / 100;
+music.rain = savedCalm.calm_rain;
+
+calmBtn.addEventListener("click", async () => {
+	if (music.playing) {
+		calmBtn.setAttribute("aria-pressed", "false");
+		calmBtn.textContent = "▶️ נגן ברצף";
+		calmStatus("נעצר.");
+		await music.stop();
+		return;
+	}
+	try {
+		await music.start();
+		calmBtn.setAttribute("aria-pressed", "true");
+		calmBtn.textContent = "⏸️ עצור";
+		calmStatus("מתנגן ברצף… אפשר להשאיר את הלשונית פתוחה ברקע.");
+	} catch {
+		calmStatus("לא הצלחתי להפעיל את המוזיקה בדפדפן הזה.");
+	}
+});
+$<HTMLInputElement>("calm_vol").addEventListener("input", (e) => {
+	const v = Number((e.target as HTMLInputElement).value);
+	music.volume = v / 100;
+	void chrome.storage.local.set({calm_vol: v});
+});
+$<HTMLInputElement>("calm_rain").addEventListener("change", (e) => {
+	const on = (e.target as HTMLInputElement).checked;
+	music.rain = on;
+	void chrome.storage.local.set({calm_rain: on});
+});
+if (location.hash === "#calm") {
+	$("calm").scrollIntoView({block: "start"});
+	calmBtn.focus();
+	calmStatus("לחצו ▶️ כדי להתחיל את המוזיקה.");
+}

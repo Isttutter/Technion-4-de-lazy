@@ -148,7 +148,45 @@ html[tplus="dm"] .tsk-slides-btn,[data-bs-theme="dark"] .tsk-slides-btn{backgrou
 		a.insertAdjacentElement("afterend", b);
 	}
 
+	/* ---------- one button per course topic: summarize ALL the files in it together ---------- */
+	function addSectionButtons() {
+		for (const sec of Array.from(document.querySelectorAll<HTMLElement>("li.section, .course-section"))) {
+			if (sec.dataset.tskSecSum) continue;
+			// Moodle 4: a header bar to append to. Older layouts: only the topic title — put the button right after it.
+			const bar = sec.querySelector<HTMLElement>(".course-section-header, .section-header");
+			const header = bar ?? sec.querySelector<HTMLElement>(".sectionname, h3");
+			if (!header) continue;
+			const files = Array.from(sec.querySelectorAll<HTMLAnchorElement>("a[href]")).filter(
+				(a) => a.dataset[MARK] === "1" || candidate(a)
+			);
+			const uniq = [...new Map(files.map((a) => [a.href, a])).values()];
+			if (uniq.length < 2) continue; // a single file already has its own ✨ button
+			sec.dataset.tskSecSum = "1";
+			const b = document.createElement("button");
+			b.type = "button";
+			b.className = "tsk-slides-btn tsk-secsum-btn";
+			b.textContent = `✨ סכם את כל הקבצים בנושא (${uniq.length})`;
+			b.title = "מחלץ את הטקסט מכל הקבצים בנושא ושולח אותם יחד ל־AI כקובץ אחד (Technion 4 de lazy)";
+			b.addEventListener("click", (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				const course = (document.querySelector(".page-header-headings h1, h1")?.textContent ?? "")
+					.replace(/\s+/g, " ")
+					.trim();
+				const topic = sectionOf(header);
+				void chrome.runtime.sendMessage({
+					type: "tfdl_open_slides_multi",
+					title: course ? `${topic} — ${course}` : topic,
+					files: uniq.slice(0, 40).map((a) => ({u: a.href, t: nameOf(a)})),
+				});
+			});
+			if (bar) bar.appendChild(b);
+			else header.insertAdjacentElement("afterend", b);
+		}
+	}
+
 	const scan = () => {
+		addSectionButtons();
 		for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]"))) {
 			if (candidate(a)) addButton(a);
 			else if (

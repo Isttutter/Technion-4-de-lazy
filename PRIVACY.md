@@ -1,12 +1,15 @@
 # Privacy Policy — Technion 4 de lazy
 
-### Outlook email writer (optional)
+### Outlook email assistant (optional)
 
-On Outlook on the web (outlook.cloud.microsoft, outlook.office.com, outlook.office365.com, outlook.live.com), if you turn on the email writer and press its "נסח תשובה" button, the extension captures the
-open email's text and shows it to you in an editable box, then — only when you press the compose button — sends that
-text to the AI provider you selected (Claude, ChatGPT, Gemini or Perplexity) to draft a reply, under that service's
-own privacy policy. Nothing is read from your mailbox or sent in the background, no email is ever sent by the
-extension, and the feature can be switched off in Settings.
+On Outlook on the web (outlook.cloud.microsoft, outlook.office.com, outlook.office365.com, outlook.live.com), the
+"✨ עוזר מיילים" button opens a small panel. In **reply** mode it captures the open email's text and shows it to you in
+an editable box; in **new email** mode you type what the email should say. Only when you press "נסח" is that text
+(plus the subject) sent to the AI provider you selected (Claude, ChatGPT, Gemini or Perplexity) to draft the email,
+under that service's own privacy policy. When you press "📥 הכנס לטיוטה ב-Outlook", the draft you pasted is put into
+Outlook's reply box, or a new Outlook draft is opened with it. If the paste box is empty, the clipboard is read **once,
+on that click only**, to get the draft. The extension **never sends an email**. Nothing is read from your mailbox or
+sent in the background, and the feature can be switched off in Settings.
 
 ### Outlook drafts (optional, off until you connect)
 
@@ -27,7 +30,7 @@ only call the read and create-draft endpoints, so **it never sends, forwards or 
   also revoke the app at myapps.microsoft.com or account.live.com/consent/Manage.
 - Microsoft handles the sign-in and your mailbox under its own privacy policy. The extension's author receives nothing.
 
-_Last updated: 8 December 2026_
+_Last updated: 9 December 2026 (v1.14.0)_
 
 **Short version: your data stays in your browser.**
 
@@ -62,6 +65,13 @@ _Last updated: 8 December 2026_
 - **Sending files to Claude / ChatGPT.** When you choose to summarize a file, the extension opens claude.ai or
   chatgpt.com and attaches that file to the chat box there. Attaching uploads the file to that service right away
   (that is how those sites work), under its own privacy policy; your message is sent only when you press send.
+- **Summarize a whole topic.** "✨ סכם את כל הקבצים בנושא" downloads that Moodle topic's files from Moodle into your
+  browser, extracts their text locally, and — only when you pick an action — sends the merged text to your chosen AI as
+  one text file, like any other summary.
+- **NotebookLM through Claude Code.** That button only downloads the material to your Downloads folder and copies a
+  ready prompt. Nothing is sent anywhere until you paste the prompt into Claude Code yourself.
+- **Calm study music** is generated live on your computer (Web Audio). No audio files are downloaded and no network
+  request is made. Your volume / rain choice is saved locally.
 - **Removing your data:** uninstalling the extension deletes everything it stored.
 
 Questions: open an issue on the project's GitHub repository.
