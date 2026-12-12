@@ -363,8 +363,8 @@ The extension is free and will stay free. Donations unlock nothing. If it saved 
 tip through PayPal from the About page or the popup. Payment happens on PayPal's site, never inside the extension.
 The button appears only when `brand.json` → `coffee.url` is an `https://paypal.me/…` link (here:
 [paypal.me/LiadSimchony](https://paypal.me/LiadSimchony)). Forks set their own. The popup and About page also link to
-two veteran causes — **פורום יהלומי קרב (יהלומים לחיים)** and **ארגון נכי צה״ל (ידידי הארגון)** — opening their own
-donation pages; charity links must be on the host allowlist in `vite.config.ts`.
+a veteran cause — **פורום יהלומי קרב (יהלומים לחיים)** — opening its own donation page; charity links must be on the
+host allowlist in `vite.config.ts`.
 
 ## Privacy
 

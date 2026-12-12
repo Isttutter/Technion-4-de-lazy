@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.6
+
+- **Removed the ארגון נכי צה״ל (ידידי הארגון) donation button.** The donate card now links to one cause,
+  פורום יהלומי קרב (יהלומים לחיים). The ארגון נכי צה״ל link under "מילואים, נכי צה״ל והטבות" is a rights/benefits
+  bookmark, not a donation, and stays. The yedidim-inz.org.il host was dropped from the charity allowlist in
+  `vite.config.ts`.
+
 ## 1.14.5
 
 - **🎓 תזכורת לפני שיעור (attendance reminders).** A new card on the **היום** page: enter your weekly classes

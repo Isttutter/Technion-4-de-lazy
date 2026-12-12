@@ -89,8 +89,9 @@ async def main():
         ok('A_startup_jobs_line', jobs == ['https://www.linkedin.com/in/liad-simchony/'], jobs)
         ok('A_no_linkedin_button', await pop.evaluate("!document.querySelector('.tsk-social-btns a.li')"))
         links = await pop.evaluate("[...document.querySelectorAll('.tsk-charity a')].map(a=>[a.href,a.target,a.rel])")
-        ok('A_charity_two_links', len(links) == 2 and all(l[1] == '_blank' and 'noopener' in l[2] for l in links), links)
-        ok('A_charity_hosts', {urllib.parse.urlparse(l[0]).hostname for l in links} == {'secure.cardcom.solutions', 'yedidim-inz.org.il'})
+        ok('A_charity_one_link', len(links) == 1 and all(l[1] == '_blank' and 'noopener' in l[2] for l in links), links)
+        ok('A_charity_hosts', {urllib.parse.urlparse(l[0]).hostname for l in links} == {'secure.cardcom.solutions'})
+        ok('A_charity_no_yedidim', not any('yedidim-inz' in (l[0] or '') for l in links), links)
         ok('A_music_shortcut', await pop.evaluate("!!document.getElementById('calm_music')"))
         await pop.close()
 

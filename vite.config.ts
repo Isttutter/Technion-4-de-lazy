@@ -75,8 +75,6 @@ const shareTg = `https://t.me/share/url?url=${encodeURIComponent(shareUrl || "ht
 // handles payment — it only opens the charity's own page.
 const CHARITY_HOSTS = new Set([
 	"secure.cardcom.solutions",
-	"yedidim-inz.org.il",
-	"www.yedidim-inz.org.il",
 	"diamonds4life.co.il",
 	"www.diamonds4life.co.il",
 	"inz.org.il",
