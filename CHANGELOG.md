@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.7
+
+- **Added a gr<sup>++</sup> quick button** to the top shortcut row of the popup (next to מודל and SAP), opening the
+  CS faculty grades site (grades.cs.technion.ac.il). With "חיבור אוטומטי" on, the existing auto-login signs you in
+  on the CS login page, so the button drops you straight at your grades. The button links to the plain site, never
+  a personal session link.
+
 ## 1.14.6
 
 - **Removed the ארגון נכי צה״ל (ידידי הארגון) donation button.** The donate card now links to one cause,

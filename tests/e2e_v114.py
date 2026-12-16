@@ -92,6 +92,9 @@ async def main():
         ok('A_charity_one_link', len(links) == 1 and all(l[1] == '_blank' and 'noopener' in l[2] for l in links), links)
         ok('A_charity_hosts', {urllib.parse.urlparse(l[0]).hostname for l in links} == {'secure.cardcom.solutions'})
         ok('A_charity_no_yedidim', not any('yedidim-inz' in (l[0] or '') for l in links), links)
+        gr = await pop.evaluate("(() => { const a=[...document.querySelectorAll('#quick_links a')].find(x=>/gr/i.test(x.textContent)); return a ? [a.href, a.title] : null; })()")
+        ok('A_grades_quicklink', gr is not None and gr[0] == 'https://grades.cs.technion.ac.il/', gr)
+        ok('A_grades_no_token', gr is not None and 'COOKIE' not in gr[0], gr)
         ok('A_music_shortcut', await pop.evaluate("!!document.getElementById('calm_music')"))
         await pop.close()
 
