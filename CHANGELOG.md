@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.9
+
+- **Fixed: "+" between every word in a new Outlook draft.** The "מייל חדש" feature built Outlook's compose
+  deeplink with URLSearchParams, which encodes spaces as "+" — and Outlook's deeplink shows that "+" literally, in
+  both the subject and the body. It now encodes spaces as %20, so the draft reads with normal spaces.
+- **Fixed: Gemini/Perplexity also did nothing from the email panel.** Same popup-blocker-after-await issue as the
+  other tools — the Outlook "✨ עוזר מיילים" panel now opens the AI chat through the background opener, so every
+  provider opens reliably.
+
 ## 1.14.8
 
 - **AI provider bar in the popup.** A row at the top of the tools list lets you pick which AI the extension's

@@ -139,9 +139,16 @@ async def main():
         await ol.click('.tsk-ow-pop button[data-p="chatgpt"]'); await ol.wait_for_timeout(300)
         ok('C_picker_saves', (await sw.evaluate("chrome.storage.local.get('ai_provider')")).get('ai_provider') == 'chatgpt')
         ok('C_disclosure_follows_picker', 'ChatGPT' in await ol.inner_text('.tsk-ow-note'))
+        # .tsk-ow-go opens the AI tab through the background (chrome.tabs). The AI hosts are stubbed (see route above)
+        # so the opened tab loads and keeps its URL instead of becoming a chrome-error page.
         async with ctx.expect_page() as ai_info:
             await ol.click('.tsk-ow-go')
         ai = await ai_info.value
+        # The background's chrome.tabs.create navigates asynchronously (brief chrome-error transient first), so poll
+        # until the tab settles on the chatgpt URL before reading it.
+        for _ in range(20):
+            if 'chatgpt.com' in ai.url: break
+            await ol.wait_for_timeout(150)
         q = urllib.parse.unquote(ai.url)
         ok('C_prompt_to_ai', 'chatgpt.com' in ai.url and 'מספר הקורס' in q and 'Markdown' in q, ai.url[:80])
         await ai.close()

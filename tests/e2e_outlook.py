@@ -117,6 +117,26 @@ async def main():
         for x in new5:
             try: await x.close()
             except Exception: pass
+        # O: new-mail deeplink must encode spaces as %20, never "+". Outlook's compose deeplink renders a literal
+        #    "+" between every word otherwise (the bug the user hit in both subject and body).
+        pg6 = await open_()
+        await pg6.evaluate("document.getElementById('tsk-ow-btn').click()"); await pg6.wait_for_timeout(300)
+        await pg6.evaluate("document.querySelector('.tsk-ow-modes [data-m=new]').click()"); await pg6.wait_for_timeout(100)
+        await pg6.evaluate("document.querySelector('.tsk-ow-to').value = 'prof@technion.ac.il'")
+        await pg6.evaluate("document.querySelector('.tsk-ow-subj').value = 'שאלה בקורס פיזיקה 1'")
+        await pg6.evaluate("document.querySelector('.tsk-ow-paste').value = 'שלום רב, זו שורה עם רווחים רבים בין המילים. תודה'")
+        before6 = set(id(x) for x in ctx.pages)
+        await pg6.evaluate("document.querySelector('.tsk-ow-insert').click()"); await pg6.wait_for_timeout(700)
+        new6 = [x for x in ctx.pages if id(x) not in before6]
+        raw6 = next((x.url for x in new6 if "deeplink/compose" in x.url), "")
+        qs6 = raw6.split("?", 1)[1] if "?" in raw6 else ""
+        ok("O_new_draft_no_plus_for_space", bool(qs6) and "%20" in qs6 and "+" not in qs6, raw6[:120])
+        dec6 = unquote(raw6)
+        ok("O_new_draft_spaces_intact", "רווחים רבים בין המילים" in dec6 and "פיזיקה 1" in dec6, dec6[-140:])
+        for x in new6:
+            try: await x.close()
+            except Exception: pass
+
         # N: "save as draft through the account". Builds without a Microsoft app ID (the store build) must not show
         #    it at all; builds with one open the drafts page with only the open message's id, reading nothing itself.
         mid = "AAQkADAwATM0MDAAMS1iNmIyLTBjNzctMDACLTAwCgAQAJ3x"

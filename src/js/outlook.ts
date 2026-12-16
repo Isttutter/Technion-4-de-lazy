@@ -216,12 +216,14 @@
 	}
 
 	function openNewDraft(to: string, subject: string, body: string) {
-		const q = new URLSearchParams();
-		if (to) q.set("to", to);
-		if (subject) q.set("subject", subject);
-		q.set("body", body);
+		// Encode with encodeURIComponent so a space becomes %20. URLSearchParams encodes spaces as "+", and Outlook's
+		// compose deeplink renders that "+" literally — a plus between every word in the subject and the body.
+		const parts: string[] = [];
+		if (to) parts.push(`to=${encodeURIComponent(to)}`);
+		if (subject) parts.push(`subject=${encodeURIComponent(subject)}`);
+		parts.push(`body=${encodeURIComponent(body)}`);
 		// Outlook's own compose deeplink: opens a NEW DRAFT, prefilled. It does not send anything.
-		window.open(`${location.origin}/mail/deeplink/compose?${q.toString()}`, "_blank", "noopener");
+		window.open(`${location.origin}/mail/deeplink/compose?${parts.join("&")}`, "_blank", "noopener");
 	}
 
 	/* ---------- the panel ---------- */
@@ -417,7 +419,9 @@
 				return;
 			}
 			const prefill = canPrefill(prov) && prompt.length <= URL_PREFILL_MAX;
-			window.open(make(prefill ? prompt : ""), "_blank", "noopener");
+			// Open via the background (chrome.tabs): after the awaited copy above, window.open is popup-blocked, so
+			// Gemini/Perplexity silently did nothing. The background opens only the fixed AI hosts.
+			await chrome.runtime.sendMessage({type: "tfdl_open_ai", provider: prov, prompt});
 			noteIsStatus = true;
 			note.textContent = `${
 				prefill
