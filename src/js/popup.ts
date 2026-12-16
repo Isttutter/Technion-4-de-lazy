@@ -1,4 +1,5 @@
 import {CommonPopup} from "./common_popup.js";
+import {PROVIDER_KEYS, PROVIDER_NAME, type Provider, asProvider} from "./ai_shared.js";
 import {resetBadge, reverseString, xorStrings} from "./utils.js";
 
 function makeTabsClicky(tabs: NodeListOf<HTMLDivElement>, popup: HTMLDivElement[]) {
@@ -338,6 +339,40 @@ async function setupClaudeControl() {
 	});
 }
 void setupClaudeControl();
+
+// --- AI provider bar: pick which AI the extension's tools (summaries, email, video…) hand off to. It writes the one
+// shared `ai_provider` setting every feature already reads, so switching here changes them all, live. ---
+async function setupProviderBar() {
+	const box = document.getElementById("ai_bar_btns");
+	if (!box) return;
+	let current = asProvider((await chrome.storage.local.get({ai_provider: "claude"})).ai_provider);
+	const paint = () =>
+		box.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+			const on = b.dataset.k === current;
+			b.classList.toggle("sel", on);
+			b.setAttribute("aria-pressed", String(on));
+		});
+	for (const k of PROVIDER_KEYS) {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.dataset.k = k;
+		b.textContent = PROVIDER_NAME[k];
+		b.addEventListener("click", () => {
+			current = k;
+			void chrome.storage.local.set({ai_provider: k});
+			paint();
+		});
+		box.appendChild(b);
+	}
+	paint();
+	// Reflect changes made elsewhere (a feature page, options, another popup) without needing a reopen.
+	chrome.storage.onChanged.addListener((changes, area) => {
+		if (area !== "local" || !changes.ai_provider) return;
+		current = asProvider(changes.ai_provider.newValue as Provider);
+		paint();
+	});
+}
+void setupProviderBar();
 
 /** Links tab: bundled icons or a local initial badge (no third-party icon requests),
  * and "Title – details" labels become a bold title with a small subtitle. */

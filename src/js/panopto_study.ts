@@ -465,8 +465,9 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 		if (make) {
 			// Gemini's link can't carry a prompt, so it only reaches it through the clipboard.
 			const prefill = ai_provider !== "gemini" && instruction.length <= 6000;
-			const tab = window.open(make(prefill ? instruction : ""), "_blank");
-			if (tab) tab.opener = null;
+			// Open via the background (chrome.tabs), not window.open: the awaits above spend the user gesture, so
+			// window.open would be blocked as a popup — which is why Gemini/Perplexity silently did nothing.
+			await chrome.runtime.sendMessage({type: "tfdl_open_ai", provider: ai_provider, prompt: instruction});
 			status(
 				`✓ נפתח בצ'אט${prefill ? "" : copied ? " וההוראה הועתקה — הדביקו (Ctrl/⌘+V)" : ""}. שמרתי בהורדות: ${names} — גררו אותם לחלון הצ'אט. (ל-Claude/ChatGPT הם מצורפים אוטומטית)`,
 				"ok"

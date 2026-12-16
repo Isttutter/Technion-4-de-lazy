@@ -253,3 +253,65 @@
 	font-size: 12px;
 	padding: 7px 2px 6px 4px;
 }
+
+/* AI provider bar (popup): pick which AI the tools hand off to. Sets the one shared ai_provider setting. */
+.tsk-ai-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 10px;
+	border-bottom: 1px solid #d7d7db;
+	font-size: 12px;
+}
+.tsk-ai-bar-label {
+	color: var(--prim-dark);
+	font-weight: 600;
+}
+.tsk-ai-bar-btns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+.tsk-ai-bar-btns button {
+	padding: 3px 10px;
+	border: 1px solid var(--prim-cooler);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--prim-dark);
+	font: 600 12px/1.4 inherit;
+	cursor: pointer;
+}
+.tsk-ai-bar-btns button:hover {
+	background: #eef4ff;
+}
+.tsk-ai-bar-btns button.sel {
+	background: var(--prim-cool);
+	border-color: var(--prim-cool);
+	color: #fff;
+}
+.tsk-ai-bar-btns button:focus-visible {
+	outline: 2px solid var(--prim-cool);
+	outline-offset: 1px;
+}
+
+/* Dark mode (html[tplus="dm"]) for the AI provider bar. */
+html[tplus="dm"] .tsk-ai-bar {
+	border-bottom-color: #3e4042;
+}
+html[tplus="dm"] .tsk-ai-bar-label {
+	color: #e4e6eb;
+}
+html[tplus="dm"] .tsk-ai-bar-btns button {
+	background: #3a3b3c;
+	color: #e4e6eb;
+	border-color: #4e4f50;
+}
+html[tplus="dm"] .tsk-ai-bar-btns button:hover {
+	background: #4e4f50;
+}
+html[tplus="dm"] .tsk-ai-bar-btns button.sel {
+	background: var(--prim-cool);
+	border-color: var(--prim-cool);
+	color: #fff;
+}

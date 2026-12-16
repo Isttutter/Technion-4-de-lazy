@@ -2,6 +2,18 @@
 
 export type Provider = "claude" | "chatgpt" | "gemini" | "perplexity" | "copy";
 
+/** Display names and order for the AI provider picker, shared by the popup bar and any page that wants them. */
+export const PROVIDER_NAME: Record<Provider, string> = {
+	claude: "Claude",
+	chatgpt: "ChatGPT",
+	gemini: "Gemini",
+	perplexity: "Perplexity",
+	copy: "העתקה",
+};
+export const PROVIDER_KEYS = Object.keys(PROVIDER_NAME) as Provider[];
+export const asProvider = (v: unknown): Provider =>
+	typeof v === "string" && (PROVIDER_KEYS as string[]).includes(v) ? (v as Provider) : "claude";
+
 export const AI_URL: Record<Provider, ((q: string) => string) | null> = {
 	claude: (q) => (q ? `https://claude.ai/new?q=${encodeURIComponent(q)}` : "https://claude.ai/new"),
 	chatgpt: (q) => (q ? `https://chatgpt.com/?q=${encodeURIComponent(q)}` : "https://chatgpt.com/"),
@@ -49,7 +61,10 @@ export async function sendToAI(prompt: string, provider: Provider): Promise<{ok:
 	const make = AI_URL[provider] ?? null;
 	if (!make) return {ok: copied, msg: copied ? "✓ הועתק — הדבק בכל צ'אט AI" : "ההעתקה נכשלה"};
 	const prefill = canPrefill(provider) && prompt.length <= URL_PREFILL_MAX;
-	window.open(make(prefill ? prompt : ""), "_blank", "noopener");
+	// Open with chrome.tabs.create, not window.open: by this point we've awaited the clipboard write, so the user
+	// gesture is spent and window.open would be swallowed by the popup blocker — which is exactly why Gemini and
+	// Perplexity (the providers that reach here instead of openAIWithFiles) silently did nothing on click.
+	await chrome.tabs.create({url: make(prefill ? prompt : "")});
 	if (prefill) return {ok: true, msg: "✓ נפתח בצ'אט"};
 	return copied
 		? {

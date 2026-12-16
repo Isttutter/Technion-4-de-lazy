@@ -96,6 +96,20 @@ async def main():
         ok('A_grades_quicklink', gr is not None and gr[0] == 'https://grades.cs.technion.ac.il/', gr)
         ok('A_grades_no_token', gr is not None and 'COOKIE' not in gr[0], gr)
         ok('A_music_shortcut', await pop.evaluate("!!document.getElementById('calm_music')"))
+
+        # AI provider bar: five buttons, click sets the shared ai_provider, and an external change is reflected.
+        bar = await pop.evaluate("[...document.querySelectorAll('#ai_bar_btns button')].map(b=>b.dataset.k)")
+        ok('A_ai_bar_providers', bar == ['claude', 'chatgpt', 'gemini', 'perplexity', 'copy'], bar)
+        await pop.click("#ai_bar_btns button[data-k='gemini']")
+        await pop.wait_for_timeout(150)
+        saved = await pop.evaluate("chrome.storage.local.get({ai_provider:'claude'}).then(r=>r.ai_provider)")
+        sel = await pop.evaluate("document.querySelector('#ai_bar_btns button.sel')?.dataset.k")
+        ok('A_ai_bar_click_sets_provider', saved == 'gemini' and sel == 'gemini', [saved, sel])
+        await pop.evaluate("chrome.storage.local.set({ai_provider:'perplexity'})")
+        await pop.wait_for_timeout(200)
+        sel2 = await pop.evaluate("document.querySelector('#ai_bar_btns button.sel')?.dataset.k")
+        ok('A_ai_bar_syncs_external', sel2 == 'perplexity', sel2)
+        await pop.evaluate("chrome.storage.local.set({ai_provider:'claude'})")
         await pop.close()
 
         # ---------- B. calm music: plays on click, stops, no network ----------

@@ -438,6 +438,32 @@ if (IS_BACKGROUND)
 					}
 					return {ok: true};
 				}
+				case "tfdl_open_ai": {
+					// From a content script (floating "Ask AI", Panopto) for providers we can't auto-attach to.
+					// The background opens the tab so the popup blocker can't swallow it after the content script's
+					// awaits — the slides/video pages hit the same bug and open via chrome.tabs directly. Only the
+					// four fixed AI hosts are ever opened, and a prompt rides along only when short enough to prefill.
+					const AIH: Record<string, (q: string) => string> = {
+						claude: (q) =>
+							q ? `https://claude.ai/new?q=${encodeURIComponent(q)}` : "https://claude.ai/new",
+						chatgpt: (q) =>
+							q ? `https://chatgpt.com/?q=${encodeURIComponent(q)}` : "https://chatgpt.com/",
+						gemini: () => "https://gemini.google.com/app",
+						perplexity: (q) =>
+							q
+								? `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}`
+								: "https://www.perplexity.ai/",
+					};
+					const make = AIH[String(message.provider)];
+					if (!make) return {ok: false, error: "bad provider"};
+					const q = String(message.prompt ?? "");
+					await chrome.tabs.create({
+						url: make(q && q.length <= 6000 ? q : ""),
+						index: sender.tab ? sender.tab.index + 1 : undefined,
+						openerTabId: sender.tab?.id,
+					});
+					return {ok: true};
+				}
 				case "tfdl_open_outlook_draft": {
 					// From the Outlook "✨ נסח תשובה" panel: open the drafts page. Only the open message's id travels
 					// (taken from the Outlook tab's own address); the page reads nothing until the user clicks.

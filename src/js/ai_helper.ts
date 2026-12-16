@@ -478,8 +478,8 @@ input[type=checkbox]{accent-color:var(--a);width:16px;height:16px}
 				for (const f of shot.frames) saveImage(f.name, f.b64, f.mime);
 				const copied2 = await copy(prompt);
 				if (p.url) {
-					const tab = window.open(p.url(prefill ? prompt : ""), "_blank");
-					if (tab) tab.opener = null;
+					// Background opens the tab (chrome.tabs): after the awaits above, window.open is popup-blocked.
+					await chrome.runtime.sendMessage({type: "tfdl_open_ai", provider: settings.ai_provider, prompt});
 				}
 				flash(
 					p.url
@@ -515,7 +515,9 @@ input[type=checkbox]{accent-color:var(--a);width:16px;height:16px}
 			flash(`✅ נפתח ב־${p.name} עם תוכן הדף כקובץ`);
 			return;
 		}
-		// copy first (needs page focus), then open — user activation survives the short await
+		// Copy first (for the long/Gemini case that pastes), then let the background open the tab. window.open here
+		// was blocked as a popup once the clipboard await had spent the user gesture — the cause of Gemini/Perplexity
+		// "doing nothing" on click.
 		const copied = await copy(prompt);
 		if (!p.url) {
 			flash(copied ? `✅ הועתק (${Math.round(prompt.length / 1000)}k תווים)` : "⚠️ ההעתקה נכשלה", copied);
@@ -525,12 +527,7 @@ input[type=checkbox]{accent-color:var(--a);width:16px;height:16px}
 			flash("⚠️ ההעתקה נכשלה – נסה שוב", false);
 			return;
 		}
-		const tab = window.open(p.url(prefill ? prompt : ""), "_blank");
-		if (tab) tab.opener = null;
-		else if (!prefill) {
-			flash("✅ הועתק! פתח את האתר והדבק");
-			return;
-		}
+		await chrome.runtime.sendMessage({type: "tfdl_open_ai", provider: settings.ai_provider, prompt});
 		flash(prefill ? `✅ נפתח ב־${p.name}` : `✅ הועתק! הדבק (Ctrl+V) ב־${p.name}`);
 	}
 

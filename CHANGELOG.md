@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.14.8
+
+- **AI provider bar in the popup.** A row at the top of the tools list lets you pick which AI the extension's
+  features (summaries, email drafts, video → quiz, course packs…) hand off to: Claude, ChatGPT, Gemini, Perplexity
+  or Copy. It sets the one shared provider setting the whole extension already uses, so the choice applies
+  everywhere and updates live — the per-page pickers stay in sync.
+- **Fixed: Gemini / Perplexity did nothing on click.** When sending to a provider the extension can't auto-attach
+  to, the new chat tab was opened with `window.open` _after_ the clipboard write, so the browser's popup blocker
+  swallowed it. The summary/video/course/Outlook pages now open the tab via `chrome.tabs`, and the in-page "Ask AI"
+  button and Panopto tool open it through the background — so every provider opens reliably.
+
 ## 1.14.7
 
 - **Added a gr<sup>++</sup> quick button** to the top shortcut row of the popup (next to מודל and SAP), opening the
