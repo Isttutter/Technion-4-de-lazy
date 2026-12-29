@@ -1,6 +1,8 @@
 // Panopto helpers for extension pages: list a course folder's recordings and fetch a recording's transcript.
 // Uses the same public endpoints the Panopto player and podcast feed use, with the user's own Panopto login.
 
+import {cleanCaption} from "./caption_clean.js";
+
 export const PANOPTO = "https://panoptotech.cloud.panopto.eu";
 
 export type Session = {id: string; title: string; date: string; mp4: string};
@@ -49,11 +51,7 @@ function parseSrt(srt: string): {start: number; text: string}[] {
 		const ti = lines.findIndex((l) => l.includes("-->"));
 		const m = ti >= 0 ? /(\d+):(\d+):(\d+)[,.](\d+)/.exec(lines[ti]) : null;
 		if (!m) continue;
-		const text = lines
-			.slice(ti + 1)
-			.join(" ")
-			.replace(/<[^>]+>/g, "")
-			.trim();
+		const text = cleanCaption(lines.slice(ti + 1).join(" "));
 		if (text) out.push({start: +m[1] * 3600 + +m[2] * 60 + +m[3], text});
 	}
 	return out;
@@ -80,8 +78,9 @@ export async function sessionTranscript(id: string): Promise<{text: string; sour
 				Time?: number;
 			}[];
 			const lines = (Array.isArray(rows) ? rows : [])
-				.filter((x) => x.Caption?.trim())
-				.map((x) => `[${fmt(x.Time ?? 0)}] ${x.Caption!.trim()}`);
+				.map((x) => ({t: x.Time ?? 0, c: cleanCaption(x.Caption)}))
+				.filter((x) => x.c)
+				.map((x) => `[${fmt(x.t)}] ${x.c}`);
 			if (lines.length) return {text: lines.join("\n"), source: "כתוביות"};
 		} catch {
 			/* next language */
@@ -100,10 +99,12 @@ export async function sessionTranscript(id: string): Promise<{text: string; sour
 			/* next */
 		}
 	}
-	const slides = (delivery?.Timestamps ?? []).filter((t) => t.Caption?.trim());
+	const slides = (delivery?.Timestamps ?? [])
+		.map((t) => ({t: t.Time ?? 0, c: cleanCaption(t.Caption)}))
+		.filter((t) => t.c);
 	if (slides.length)
 		return {
-			text: slides.map((t) => `[${fmt(t.Time ?? 0)}] ${t.Caption!.trim()}`).join("\n"),
+			text: slides.map((t) => `[${fmt(t.t)}] ${t.c}`).join("\n"),
 			source: "טקסט השקפים",
 		};
 	return {text: "", source: ""};

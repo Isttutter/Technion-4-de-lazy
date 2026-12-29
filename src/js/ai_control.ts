@@ -341,6 +341,28 @@ button{border:0;border-radius:6px;padding:7px 14px;font-weight:600;font-size:14p
 		return data.Delivery ?? {};
 	}
 
+	// Strip inline caption tags (<c>, <i>, inline timestamps, <br>) and decode HTML entities so Hebrew captions
+	// don't come through littered with "<" and "&" markup. (Mirrors caption_clean.ts; content scripts can't import.)
+	const CAP_NAMED: Record<string, string> = {amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'"};
+	const capCp = (n: number) => {
+		try {
+			return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+		} catch {
+			return "";
+		}
+	};
+	const capDecode = (s: string) =>
+		s
+			.replace(/&#x([0-9a-f]+);/gi, (_, h) => capCp(parseInt(h, 16)))
+			.replace(/&#(\d+);/g, (_, dd) => capCp(parseInt(dd, 10)))
+			.replace(/&([a-z0-9#]+);/gi, (m, n) => CAP_NAMED[n.toLowerCase()] ?? m);
+	const cleanCaption = (s: string | undefined | null) =>
+		s
+			? capDecode(capDecode(s.replace(/<[^>]*>/g, " ")))
+					.replace(/[ \t\u00a0]+/g, " ")
+					.trim()
+			: "";
+
 	async function lectureTranscript(): Promise<string> {
 		const {id} = panoptoId();
 		const d = await panoptoDelivery();
@@ -354,8 +376,9 @@ button{border:0;border-radius:6px;padding:7px 14px;font-weight:600;font-size:14p
 				Time?: number;
 			}[];
 			const lines = (Array.isArray(rows) ? rows : [])
-				.filter((x) => x.Caption?.trim())
-				.map((x) => `[${mmss(x.Time ?? 0)}] ${x.Caption!.trim()}`);
+				.map((x) => ({t: x.Time ?? 0, c: cleanCaption(x.Caption)}))
+				.filter((x) => x.c)
+				.map((x) => `[${mmss(x.t)}] ${x.c}`);
 			if (lines.length) return head("Panopto captions") + lines.join("\n");
 		}
 		for (const lang of [0, ...(d.AvailableLanguages ?? []).filter((l) => l !== 0)]) {
@@ -368,23 +391,16 @@ button{border:0;border-radius:6px;padding:7px 14px;font-weight:600;font-size:14p
 				const rows = block.split("\n");
 				const ti = rows.findIndex((x) => x.includes("-->"));
 				const m = ti >= 0 ? rows[ti].match(/(\d+):(\d+):(\d+)/) : null;
-				const text =
-					ti >= 0
-						? rows
-								.slice(ti + 1)
-								.join(" ")
-								.replace(/<[^>]+>/g, "")
-								.trim()
-						: "";
+				const text = ti >= 0 ? cleanCaption(rows.slice(ti + 1).join(" ")) : "";
 				if (m && text) lines.push(`[${mmss(+m[1] * 3600 + +m[2] * 60 + +m[3])}] ${text}`);
 			}
 			if (lines.length) return head("Panopto captions") + lines.join("\n");
 		}
-		const ts = (d.Timestamps ?? []).filter((t) => t.Caption?.trim());
+		const ts = (d.Timestamps ?? []).map((t) => ({t: t.Time ?? 0, c: cleanCaption(t.Caption)})).filter((t) => t.c);
 		if (ts.length)
 			return (
 				head("slide text only (this recording has no captions)") +
-				ts.map((t) => `[${mmss(t.Time ?? 0)}] ${t.Caption!.trim()}`).join("\n")
+				ts.map((t) => `[${mmss(t.t)}] ${t.c}`).join("\n")
 			);
 		throw new Error("This recording has no captions in Panopto, so there is no transcript to extract.");
 	}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.10
+
+- **Fixed: Hebrew lecture transcripts came out littered with `<` and other markup.** Panopto's caption text carries
+  inline WebVTT tags (`<c>`, `<i>`, `<v …>`, inline timestamps `<00:00:02.480>`, `<br>`) and HTML entities
+  (`&amp;`, `&#39;`, numeric `&#1488;`). The caption path didn't strip or decode them, so they landed raw in the
+  transcript. A new cleaner strips the tags and decodes the entities (named, decimal and hex, including Hebrew code
+  points), applied everywhere a transcript is produced: the Panopto study tools, the course recordings page, the
+  dragged `.srt`/`.vtt` in the video tool, and the Claude-Desktop lecture-transcript bridge. Nothing else changed.
+
 ## 1.14.9
 
 - **Fixed: "+" between every word in a new Outlook draft.** The "מייל חדש" feature built Outlook's compose

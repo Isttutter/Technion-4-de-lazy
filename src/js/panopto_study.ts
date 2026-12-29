@@ -75,6 +75,29 @@
 		return `${String(m).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
 	};
 
+	// Panopto caption text carries inline markup — WebVTT tags (<c>, <i>, <v …>, inline timestamps <00:00:02.480>,
+	// <br>) and HTML entities (&amp; &lt; &#39; numeric &#1488;). Left in, they litter the Hebrew transcript with "<"
+	// and "&" gibberish. Strip the tags and decode the entities. (Mirrors caption_clean.ts, which content scripts
+	// can't import.)
+	const CAP_NAMED: Record<string, string> = {amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'"};
+	const capCp = (n: number) => {
+		try {
+			return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+		} catch {
+			return "";
+		}
+	};
+	const capDecode = (s: string) =>
+		s
+			.replace(/&#x([0-9a-f]+);/gi, (_, h) => capCp(parseInt(h, 16)))
+			.replace(/&#(\d+);/g, (_, d) => capCp(parseInt(d, 10)))
+			.replace(/&([a-z0-9#]+);/gi, (m, n) => CAP_NAMED[n.toLowerCase()] ?? m);
+	function cleanCaption(s: string | undefined | null): string {
+		if (!s) return "";
+		const out = capDecode(capDecode(s.replace(/<[^>]*>/g, " ")));
+		return out.replace(/[ \t\u00a0]+/g, " ").trim();
+	}
+
 	function parseSrt(srt: string): Segment[] {
 		const out: Segment[] = [];
 		for (const block of srt.replace(/\r/g, "").split(/\n\n+/)) {
@@ -83,11 +106,7 @@
 			if (ti < 0) continue;
 			const m = lines[ti].match(/(\d+):(\d+):(\d+)[,.](\d+)/);
 			if (!m) continue;
-			const text = lines
-				.slice(ti + 1)
-				.join(" ")
-				.replace(/<[^>]+>/g, "")
-				.trim();
+			const text = cleanCaption(lines.slice(ti + 1).join(" "));
 			if (text) out.push({start: +m[1] * 3600 + +m[2] * 60 + +m[3], text});
 		}
 		return out;
@@ -144,8 +163,8 @@
 					Time?: number;
 				}[];
 				const segs = (Array.isArray(rows) ? rows : [])
-					.filter((x) => x.Caption?.trim())
-					.map((x) => ({start: Math.floor(x.Time ?? 0), text: x.Caption!.trim()}));
+					.map((x) => ({start: Math.floor(x.Time ?? 0), text: cleanCaption(x.Caption)}))
+					.filter((x) => x.text);
 				if (segs.length) return {segments: segs, source: "כתוביות"};
 			} catch {
 				/* try the next language */
@@ -167,8 +186,8 @@
 		}
 		// 3) Slide text / notes that Panopto indexes (no speech)
 		const ts = (delivery?.Timestamps ?? [])
-			.filter((t) => t.Caption && t.Caption.trim())
-			.map((t) => ({start: Math.round(t.Time ?? 0), text: t.Caption!.trim()}));
+			.map((t) => ({start: Math.round(t.Time ?? 0), text: cleanCaption(t.Caption)}))
+			.filter((t) => t.text);
 		if (ts.length) return {segments: ts, source: "טקסט מהשקופיות"};
 		return {segments: [], source: ""};
 	}

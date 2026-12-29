@@ -3,6 +3,7 @@
 // Nothing is uploaded or stored anywhere — frames are drawn in the browser and leave only when the user sends to AI.
 import {type AttachFile, type Provider, RTL_RULES, copyText, openAIWithFiles, sendToAI} from "./ai_shared";
 import {resolveTheme} from "./utils";
+import {cleanCaption} from "./caption_clean";
 import {hideNext, showNext} from "./next_step";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,11 +41,7 @@ function parseTranscript(text: string): string {
 			const ti = lines.findIndex((l) => l.includes("-->"));
 			const m = ti >= 0 ? /(\d+):(\d+):(\d+)/.exec(lines[ti]) : null;
 			if (!m) continue;
-			const body = lines
-				.slice(ti + 1)
-				.join(" ")
-				.replace(/<[^>]+>/g, "")
-				.trim();
+			const body = cleanCaption(lines.slice(ti + 1).join(" "));
 			if (body) out.push(`[${mmss(+m[1] * 3600 + +m[2] * 60 + +m[3])}] ${body}`);
 		}
 		return out.join("\n");
