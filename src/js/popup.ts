@@ -1,5 +1,5 @@
 import {CommonPopup} from "./common_popup.js";
-import {PROVIDER_KEYS, PROVIDER_NAME, type Provider, asProvider} from "./ai_shared.js";
+import {AI_ADVICE, PROVIDER_KEYS, PROVIDER_NAME, type Provider, asProvider} from "./ai_shared.js";
 import {resetBadge, reverseString, xorStrings} from "./utils.js";
 
 function makeTabsClicky(tabs: NodeListOf<HTMLDivElement>, popup: HTMLDivElement[]) {
@@ -79,6 +79,13 @@ async function setup() {
 	// Calm music lives in the study page so it keeps playing after the popup closes.
 	(document.getElementById("calm_music") as HTMLAnchorElement).addEventListener("click", () =>
 		chrome.tabs.create({url: "../html/focus.html#calm"})
+	);
+	// The timer lives in the study page too, so it keeps counting after the popup closes.
+	(document.getElementById("timer_btn") as HTMLAnchorElement).addEventListener("click", () =>
+		chrome.tabs.create({url: "../html/focus.html#timer"})
+	);
+	(document.getElementById("learn_profile_btn") as HTMLAnchorElement).addEventListener("click", () =>
+		chrome.tabs.create({url: "../html/learn.html"})
 	);
 	// Tools that open an inner popup page (p_<id>.html). Matched by id, not position, so new items can't shift them.
 	const innerPages = new Set(["cal_moodle", "cal_cs", "cal_webwork", "recordings", "buses", "food", "downloads"]);
@@ -373,6 +380,30 @@ async function setupProviderBar() {
 	});
 }
 void setupProviderBar();
+
+// "Which AI for this task" guide: render the advice rows; tapping one switches the shared provider (the bar above
+// re-paints via the storage change). Advice is rules of thumb, not a ranking.
+function setupAiAdvisor() {
+	const list = document.getElementById("ai_advice_list");
+	if (!list) return;
+	for (const a of AI_ADVICE) {
+		const li = document.createElement("li");
+		const b = document.createElement("button");
+		b.type = "button";
+		const task = document.createElement("span");
+		task.className = "tsk-advice-task";
+		task.textContent = a.task;
+		const rec = document.createElement("span");
+		rec.className = "tsk-advice-rec";
+		rec.textContent = `${PROVIDER_NAME[a.to]} · ${a.why}`;
+		b.append(task, rec);
+		b.title = `העבר ל־${PROVIDER_NAME[a.to]}`;
+		b.addEventListener("click", () => void chrome.storage.local.set({ai_provider: a.to}));
+		li.append(b);
+		list.append(li);
+	}
+}
+setupAiAdvisor();
 
 /** Links tab: bundled icons or a local initial badge (no third-party icon requests),
  * and "Title – details" labels become a bold title with a small subtitle. */

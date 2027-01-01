@@ -10,7 +10,7 @@
 		"48": "icons/brand/icon-48.png",
 		"128": "icons/brand/icon-128.png"
 	},
-	"version": "1.14.10",
+	"version": "1.14.11",
 	"manifest_version": 3,
 	"browser_specific_settings": {
 		"gecko": {
@@ -43,7 +43,11 @@
 	},
 	"permissions": ["storage", "offscreen", "tabs", "notifications", "downloads", "alarms", "activeTab"],
 	"optional_permissions": ["identity"],
-	"optional_host_permissions": ["https://graph.microsoft.com/*"],
+	"optional_host_permissions": [
+		"https://graph.microsoft.com/*",
+		"https://api.spotify.com/*",
+		"https://accounts.spotify.com/*"
+	],
 	"host_permissions": [
 		"*://*.technion.ac.il/*",
 		"*://panoptotech.cloud.panopto.eu/*",

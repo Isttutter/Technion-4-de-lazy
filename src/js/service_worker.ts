@@ -1,6 +1,7 @@
 import {reverseString, xorStrings, calculateBuses, safePath} from "./utils.js";
 import "./ai_bridge.js";
 import {POMO_ALARM, onPomoAlarm} from "./pomo.js";
+import {TIMER_ALARM, onTimerAlarm} from "./timer.js";
 import {PLAN_ALARM, PLAN_CHECK, PLAN_SNOOZE, installPlanListeners, onPlanAlarm} from "./planner_alarms.js";
 import {ATT_ALARM, ATT_CHECK, installAttendanceListeners, onAttendanceAlarm} from "./attendance_alarms.js";
 
@@ -1023,6 +1024,9 @@ if (IS_BACKGROUND)
 				break; // handled in ai_bridge.ts
 			case POMO_ALARM:
 				await onPomoAlarm();
+				break;
+			case TIMER_ALARM:
+				await onTimerAlarm();
 				break;
 			case PLAN_ALARM:
 			case PLAN_SNOOZE:

@@ -2,6 +2,18 @@
 
 export type Provider = "claude" | "chatgpt" | "gemini" | "perplexity" | "copy";
 
+/** The opt-in "about me" learning preamble, or "" when it's off/empty. Prepended only to study/summary prompts.
+ * learn_core is imported dynamically so this module stays a dependency-free leaf for the unit tests. */
+export async function loadLearnPreamble(): Promise<string> {
+	try {
+		const {learn_profile} = await chrome.storage.local.get({learn_profile: null});
+		const {buildPreamble} = await import("./learn_core.js");
+		return buildPreamble(learn_profile);
+	} catch {
+		return "";
+	}
+}
+
 /** Display names and order for the AI provider picker, shared by the popup bar and any page that wants them. */
 export const PROVIDER_NAME: Record<Provider, string> = {
 	claude: "Claude",
@@ -11,6 +23,20 @@ export const PROVIDER_NAME: Record<Provider, string> = {
 	copy: "העתקה",
 };
 export const PROVIDER_KEYS = Object.keys(PROVIDER_NAME) as Provider[];
+
+/**
+ * A light "which AI fits this task" guide for the popup. These are rules of thumb, not hard truths — tapping one just
+ * switches the shared provider. Every `to` must be a real provider (except "copy"), which a unit test checks.
+ */
+export const AI_ADVICE: {task: string; to: Provider; why: string}[] = [
+	{task: "כתיבת קוד ותיקון באגים", to: "claude", why: "חזק בקוד ובהסברים צעד־אחר־צעד"},
+	{task: "מתמטיקה והוכחות", to: "claude", why: "טוב בהסקה מסודרת שלב אחרי שלב"},
+	{task: "סיכום מסמך או הרצאה ארוכים", to: "gemini", why: "חלון הקשר גדול לטקסט ארוך"},
+	{task: "עובדות עדכניות עם מקורות", to: "perplexity", why: "מחזיר תשובות עם קישורי מקור"},
+	{task: "ניתוח תמונה או דיאגרמה", to: "gemini", why: "מנתח תמונות היטב"},
+	{task: "ניסוח מייל או הודעה", to: "chatgpt", why: "ניסוח טבעי וזורם"},
+	{task: "רעיונות וסיעור מוחות", to: "chatgpt", why: "מגוון רעיונות מהר"},
+];
 export const asProvider = (v: unknown): Provider =>
 	typeof v === "string" && (PROVIDER_KEYS as string[]).includes(v) ? (v as Provider) : "claude";
 
@@ -55,8 +81,14 @@ export async function copyText(text: string): Promise<boolean> {
 	}
 }
 
-/** Copies the prompt and opens the chosen AI (prefilled when short enough). Returns a Hebrew status line. */
-export async function sendToAI(prompt: string, provider: Provider): Promise<{ok: boolean; msg: string}> {
+/** Copies the prompt and opens the chosen AI (prefilled when short enough). Returns a Hebrew status line.
+ * Pass learning:true for study/summary handoffs to prepend the student's opt-in learning preamble (never for email). */
+export async function sendToAI(
+	prompt: string,
+	provider: Provider,
+	opts?: {learning?: boolean}
+): Promise<{ok: boolean; msg: string}> {
+	if (opts?.learning) prompt = (await loadLearnPreamble()) + prompt;
 	const copied = await copyText(prompt);
 	const make = AI_URL[provider] ?? null;
 	if (!make) return {ok: copied, msg: copied ? "✓ הועתק — הדבק בכל צ'אט AI" : "ההעתקה נכשלה"};
@@ -117,9 +149,11 @@ export async function openAIWithFiles(
 	prompt: string,
 	provider: Provider,
 	files: AttachFile[],
-	onDone: (ok: boolean) => void
+	onDone: (ok: boolean) => void,
+	opts?: {learning?: boolean}
 ): Promise<boolean> {
 	if (provider !== "claude" && provider !== "chatgpt") return false;
+	if (opts?.learning) prompt = (await loadLearnPreamble()) + prompt;
 	listen();
 	await copyText(prompt);
 	const make = AI_URL[provider] as (q: string) => string;

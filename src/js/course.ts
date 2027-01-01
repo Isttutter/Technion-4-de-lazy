@@ -446,13 +446,18 @@ async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site")
 			},
 			...pack.attach,
 		];
-		const opened = await openAIWithFiles(prompt, settings.ai_provider, files, (ok) =>
-			msg(
-				ok
-					? `✓ החבילה צורפה בצ'אט. עבור ללשונית של ה־AI ולחץ שלח${kind === "site" ? " — האתר ייבנה שם" : ""}.`
-					: "לא הצלחתי לצרף אוטומטית — הקבצים ירדו. גרור אותם לחלון הצ'אט ושלח.",
-				!ok
-			)
+		const opened = await openAIWithFiles(
+			prompt,
+			settings.ai_provider,
+			files,
+			(ok) =>
+				msg(
+					ok
+						? `✓ החבילה צורפה בצ'אט. עבור ללשונית של ה־AI ולחץ שלח${kind === "site" ? " — האתר ייבנה שם" : ""}.`
+						: "לא הצלחתי לצרף אוטומטית — הקבצים ירדו. גרור אותם לחלון הצ'אט ושלח.",
+					!ok
+				),
+			{learning: true}
 		);
 		if (opened) {
 			suggestAfter(kind);
@@ -463,7 +468,7 @@ async function build(forAI: boolean, kind: "site" | "summary" | "plan" = "site")
 			);
 		} else {
 			downloadBlob(pack.md, packName, "text/markdown;charset=utf-8");
-			const r = await sendToAI(prompt, settings.ai_provider);
+			const r = await sendToAI(prompt, settings.ai_provider, {learning: true});
 			msg(r.ok ? "✓ החבילה ירדה וההוראה הועתקה. העלה את החבילה לצ'אט ושלח." : r.msg, !r.ok);
 			if (r.ok) suggestAfter(kind);
 		}

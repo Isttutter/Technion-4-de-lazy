@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.14.11
+
+- **⏲️ טיימר** — a one-shot countdown on the study page (presets 5/10/15/25/45 min or a custom length, start/pause/
+  reset), separate from the Pomodoro cycle. It keeps counting with the tab closed and raises a system notification
+  when it's up. A "⏲️ טיימר" button in the popup opens it. Only the setting and remaining time are stored, on-device.
+- **🧭 "איזה AI לאיזו משימה?"** — an advice list on the popup's AI bar (code→Claude, מקורות→Perplexity,
+  סיכום ארוך/תמונות→Gemini, ניסוח→ChatGPT…); tapping a task switches the AI the tools hand off to.
+- **📝 פרופיל הלמידה שלי** — a short one-time questionnaire (תחום, שנה, איך אוהב שמסבירים, חוזקות, מטרה, שפה),
+  stored on-device. When enabled, it's prepended as an "about me" note to the study/summary AI hand-offs (summaries,
+  lectures, video, course packs, the floating "שאל AI"), so each chat fits how you learn — never to emails. By
+  design it holds only style/background; no grades, IDs, or credentials. Linked from the popup and the welcome page.
+- **🎧 Spotify control + web-player fallback** — play/pause/skip/volume and now-playing from the study page, via
+  Spotify OAuth (PKCE, no secret). Transport control needs Spotify Premium and a one-time connect; when not
+  connected, not Premium, or no client ID is configured, the buttons just open the Spotify / Apple Music web player.
+  Tokens stay on-device; the identity + Spotify permissions are optional and requested only on connect. Apple Music
+  can't be bundled (it would require a private signing key that can't ship in an open-source repo).
+
 ## 1.14.10
 
 - **Fixed: Hebrew lecture transcripts came out littered with `<` and other markup.** Panopto's caption text carries

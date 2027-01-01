@@ -15,6 +15,18 @@ import {
 } from "./pomo.js";
 import {resolveTheme} from "./utils.js";
 import {CalmMusic} from "./calm_music.js";
+import * as spotify from "./spotify.js";
+import {
+	type TimerState,
+	TIMER_ALARM,
+	TIMER_DEFAULT,
+	clampMinutes,
+	fmtClock,
+	isDone,
+	loadTimer,
+	remaining as timerRemaining,
+	saveTimer,
+} from "./timer.js";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const {theme} = (await chrome.storage.local.get({theme: "auto"})) as {theme: "light" | "dark" | "auto"};
@@ -92,6 +104,157 @@ chrome.storage.onChanged.addListener((changes, area) => {
 void chrome.alarms.get(POMO_ALARM);
 setInterval(render, 500);
 render();
+
+/* ---------------- One-shot timer ---------------- */
+let timer: TimerState = await loadTimer();
+
+function renderTimer() {
+	const left = timerRemaining(timer, Date.now());
+	$("timer_clock").textContent = fmtClock(left);
+	$("timer_start").hidden = timer.running;
+	$("timer_start").textContent = !timer.running && timer.remainingMs < timer.durationMs ? "המשך" : "התחלה";
+	$("timer_pause").hidden = !timer.running;
+	$<HTMLInputElement>("timer_min").value = String(Math.round(timer.durationMs / 60_000));
+	$<HTMLInputElement>("timer_label").value = timer.label;
+	$<HTMLInputElement>("timer_notify").checked = timer.notify;
+}
+
+async function commitTimer(t: TimerState) {
+	timer = t;
+	renderTimer();
+	await saveTimer(t);
+}
+
+$("timer_start").addEventListener("click", () => {
+	// Fresh start when nothing is part-way through; otherwise resume the paused remainder.
+	const base = timer.remainingMs > 0 && timer.remainingMs < timer.durationMs ? timer.remainingMs : timer.durationMs;
+	void commitTimer({...timer, running: true, endsAt: Date.now() + base, remainingMs: base});
+});
+$("timer_pause").addEventListener("click", () =>
+	commitTimer({...timer, running: false, remainingMs: Math.max(0, timer.endsAt - Date.now()), endsAt: 0})
+);
+$("timer_reset").addEventListener("click", () =>
+	commitTimer({...timer, running: false, endsAt: 0, remainingMs: timer.durationMs})
+);
+$("timer_min").addEventListener("change", () => {
+	const durationMs = clampMinutes($<HTMLInputElement>("timer_min").value);
+	void commitTimer({...timer, durationMs, running: false, endsAt: 0, remainingMs: durationMs});
+});
+$("timer_label").addEventListener("change", () =>
+	commitTimer({...timer, label: $<HTMLInputElement>("timer_label").value.trim().slice(0, 60)})
+);
+$("timer_notify").addEventListener("change", () =>
+	commitTimer({...timer, notify: $<HTMLInputElement>("timer_notify").checked})
+);
+for (const b of document.querySelectorAll<HTMLButtonElement>("#timer_presets button"))
+	b.addEventListener("click", () => {
+		const durationMs = clampMinutes(b.dataset.min);
+		void commitTimer({
+			...timer,
+			durationMs,
+			running: true,
+			endsAt: Date.now() + durationMs,
+			remainingMs: durationMs,
+		});
+	});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+	if (area === "local" && changes.timer) {
+		timer = {...TIMER_DEFAULT, ...(changes.timer.newValue as Partial<TimerState>)};
+		renderTimer();
+	}
+});
+// The worker's alarm is the source of truth for completion; the page just reflects it and shows 00:00 meanwhile.
+setInterval(() => {
+	if (timer.running && isDone(timer, Date.now())) timer = {...timer, running: false, endsAt: 0, remainingMs: 0};
+	renderTimer();
+}, 500);
+void chrome.alarms.get(TIMER_ALARM);
+renderTimer();
+if (location.hash === "#timer") $("timer_clock").closest(".sl-card")?.scrollIntoView();
+
+/* ---------------- Spotify (optional; falls back to opening the web player) ---------------- */
+{
+	const box = $("spotify");
+	const connected = $("sp_connected");
+	const disconnected = $("sp_disconnected");
+	const connectBtn = $<HTMLButtonElement>("sp_connect");
+	const hint = $("sp_hint");
+	const now = $("sp_now");
+	let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+	const reason = (r?: string) =>
+		r === "premium"
+			? "נדרש חשבון Spotify Premium לשליטה. אפשר לפתוח את הנגן באתר למטה."
+			: r === "no_device"
+				? "אין מכשיר פעיל. פתח את Spotify (אפליקציה או אתר) ונגן משהו, ואז נסה שוב."
+				: r === "auth"
+					? "צריך להתחבר מחדש ל־Spotify."
+					: "לא הצלחתי — נסה שוב, או פתח את הנגן באתר.";
+
+	async function refreshNow() {
+		const {track, result} = await spotify.nowPlaying();
+		if (track) {
+			now.textContent = `${track.isPlaying ? "▶️" : "⏸️"} ${track.title} — ${track.artist}`;
+			$("sp_play").hidden = track.isPlaying;
+			$("sp_pause").hidden = !track.isPlaying;
+			if (track.volume !== null) $<HTMLInputElement>("sp_vol").value = String(track.volume);
+			hint.textContent = "";
+		} else {
+			now.textContent = "לא מתנגן כלום כרגע.";
+			if (!result.ok) hint.textContent = reason(result.reason);
+		}
+	}
+
+	async function showState() {
+		if (!spotify.isConfigured()) {
+			// No publisher client ID in this build: only the open-web-player buttons work.
+			connectBtn.hidden = true;
+			hint.textContent = "שליטה מלאה ב־Spotify לא מוגדרת בגרסה הזו. הכפתורים למטה פותחים את הנגן באתר.";
+			return;
+		}
+		const on = await spotify.isConnected();
+		connected.hidden = !on;
+		disconnected.hidden = on;
+		connectBtn.hidden = on;
+		if (on) {
+			await refreshNow();
+			if (!pollTimer) pollTimer = setInterval(() => void refreshNow(), 6000);
+		} else if (pollTimer) {
+			clearInterval(pollTimer);
+			pollTimer = null;
+		}
+	}
+
+	const act = async (fn: () => Promise<spotify.SpotifyResult>) => {
+		const r = await fn();
+		if (!r.ok) hint.textContent = reason(r.reason);
+		else hint.textContent = "";
+		await refreshNow();
+	};
+
+	connectBtn.addEventListener("click", async () => {
+		hint.textContent = "נפתח חלון התחברות ל־Spotify…";
+		const r = await spotify.connect();
+		hint.textContent = r.ok ? "✓ מחובר" : r.msg === "permissions_declined" ? "ההרשאה נדחתה." : reason(r.reason);
+		await showState();
+	});
+	$("sp_disconnect").addEventListener("click", async () => {
+		await spotify.disconnect();
+		await showState();
+	});
+	$("sp_play").addEventListener("click", () => void act(spotify.play));
+	$("sp_pause").addEventListener("click", () => void act(spotify.pause));
+	$("sp_next").addEventListener("click", () => void act(spotify.next));
+	$("sp_prev").addEventListener("click", () => void act(spotify.previous));
+	$("sp_vol").addEventListener(
+		"change",
+		() => void act(() => spotify.setVolume(Number($<HTMLInputElement>("sp_vol").value)))
+	);
+
+	void showState();
+	if (location.hash === "#spotify") box.scrollIntoView();
+}
 
 /* ---------------- Dictation (on-device only) ---------------- */
 type Avail = "available" | "downloadable" | "downloading" | "unavailable";

@@ -315,3 +315,72 @@ html[tplus="dm"] .tsk-ai-bar-btns button.sel {
 	border-color: var(--prim-cool);
 	color: #fff;
 }
+
+/* AI-for-task advice (popup) */
+.tsk-ai-advice {
+	padding: 4px 10px 8px;
+	border-bottom: 1px solid #d7d7db;
+	font-size: 12px;
+}
+.tsk-ai-advice > summary {
+	cursor: pointer;
+	color: var(--prim-dark);
+	font-weight: 600;
+	padding: 4px 0;
+}
+.tsk-ai-advice ul {
+	list-style: none;
+	margin: 4px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.tsk-ai-advice li button {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1px;
+	text-align: right;
+	padding: 5px 8px;
+	border: 1px solid var(--prim-cooler);
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+	font: inherit;
+}
+.tsk-ai-advice li button:hover {
+	background: #eef4ff;
+}
+.tsk-advice-task {
+	font-weight: 600;
+	color: var(--prim-dark);
+}
+.tsk-advice-rec {
+	color: #555;
+	font-size: 11px;
+}
+.tsk-ai-advice-note {
+	margin: 6px 0 0;
+	color: #777;
+	font-size: 11px;
+}
+html[tplus="dm"] .tsk-ai-advice {
+	border-bottom-color: #3e4042;
+}
+html[tplus="dm"] .tsk-ai-advice > summary,
+html[tplus="dm"] .tsk-advice-task {
+	color: #e4e6eb;
+}
+html[tplus="dm"] .tsk-ai-advice li button {
+	background: #3a3b3c;
+	border-color: #4e4f50;
+	color: #e4e6eb;
+}
+html[tplus="dm"] .tsk-ai-advice li button:hover {
+	background: #4e4f50;
+}
+html[tplus="dm"] .tsk-advice-rec {
+	color: #b0b3b8;
+}

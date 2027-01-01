@@ -75,6 +75,85 @@
 				</p>
 			</section>
 
+			<section class="sl-card" id="spotify" aria-labelledby="sp-h">
+				<h2 id="sp-h">🎧 מוזיקה (Spotify)</h2>
+				<div id="sp_connected" hidden>
+					<div class="sl-status" id="sp_now" aria-live="polite">—</div>
+					<div class="sl-row fx-ctrls">
+						<button class="sl-btn" id="sp_prev" type="button" title="הקודם">⏮️</button>
+						<button class="sl-btn" id="sp_play" type="button" title="נגן">▶️</button>
+						<button class="sl-btn" id="sp_pause" type="button" title="השהה" hidden>⏸️</button>
+						<button class="sl-btn" id="sp_next" type="button" title="הבא">⏭️</button>
+						<label
+							>עוצמה
+							<input
+								type="range"
+								id="sp_vol"
+								min="0"
+								max="100"
+								step="1"
+								value="50"
+								aria-label="עוצמת Spotify"
+							/>
+						</label>
+					</div>
+					<div class="sl-row">
+						<button class="sl-btn" id="sp_disconnect" type="button">ניתוק Spotify</button>
+					</div>
+				</div>
+				<div id="sp_disconnected">
+					<button class="sl-btn" id="sp_connect" type="button" hidden>🔗 חיבור Spotify</button>
+					<div class="sl-status" id="sp_hint" aria-live="polite"></div>
+				</div>
+				<div class="sl-row" id="sp_fallback">
+					<a class="sl-btn" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer"
+						>פתח Spotify Web</a
+					>
+					<a class="sl-btn" href="https://music.apple.com" target="_blank" rel="noopener noreferrer"
+						>פתח Apple Music</a
+					>
+				</div>
+				<p class="sl-note">
+					שליטה ב־Spotify (נגן/השהה/דלג/עוצמה) דורשת חשבון Spotify Premium וחיבור חד־פעמי. אם אין Premium או
+					שלא מחובר — הכפתורים פשוט פותחים את הנגן באתר. ההתחברות היא לחשבון שלך בלבד, והאסימונים נשמרים רק
+					בדפדפן הזה.
+				</p>
+			</section>
+
+			<section class="sl-card" aria-labelledby="timer-h">
+				<h2 id="timer-h">⏲️ טיימר</h2>
+				<div class="fx-clock" id="timer_clock" role="timer" aria-atomic="true">10:00</div>
+				<div class="sl-row" id="timer_presets" aria-label="משכים מהירים">
+					<button class="sl-btn" type="button" data-min="5">5 דק׳</button>
+					<button class="sl-btn" type="button" data-min="10">10 דק׳</button>
+					<button class="sl-btn" type="button" data-min="15">15 דק׳</button>
+					<button class="sl-btn" type="button" data-min="25">25 דק׳</button>
+					<button class="sl-btn" type="button" data-min="45">45 דק׳</button>
+				</div>
+				<div class="sl-row fx-ctrls">
+					<label
+						>דקות
+						<input type="number" id="timer_min" min="1" max="1440" step="1" value="10" />
+					</label>
+					<label
+						>שם (רשות)
+						<input type="text" id="timer_label" maxlength="60" placeholder="לדוגמה: תרגיל 3" />
+					</label>
+				</div>
+				<div class="sl-row fx-ctrls">
+					<button class="sl-btn" id="timer_start" type="button">התחלה</button>
+					<button class="sl-btn" id="timer_pause" type="button" hidden>השהיה</button>
+					<button class="sl-btn" id="timer_reset" type="button">איפוס</button>
+				</div>
+				<label class="cr-opt"
+					><input type="checkbox" id="timer_notify" checked /> התראה של המערכת כשהזמן נגמר</label
+				>
+				<p class="sl-note">
+					טיימר חד־פעמי, נפרד מהפומודורו. רץ גם כשהלשונית סגורה. לא נשמר מידע מלבד ההגדרה והזמן שנותר, בדפדפן
+					שלך.
+				</p>
+			</section>
+
 			<section class="sl-card" aria-labelledby="dict-h">
 				<h2 id="dict-h">🎙️ הכתבה קולית (על המכשיר בלבד)</h2>
 				<div class="sl-row">

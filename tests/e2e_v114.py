@@ -100,6 +100,10 @@ async def main():
         # AI provider bar: five buttons, click sets the shared ai_provider, and an external change is reflected.
         bar = await pop.evaluate("[...document.querySelectorAll('#ai_bar_btns button')].map(b=>b.dataset.k)")
         ok('A_ai_bar_providers', bar == ['claude', 'chatgpt', 'gemini', 'perplexity', 'copy'], bar)
+        adv = await pop.evaluate("[...document.querySelectorAll('#ai_advice_list button')].length")
+        ok('A_ai_advice_rows', adv >= 5, adv)
+        ok('A_timer_button', await pop.evaluate("!!document.getElementById('timer_btn')"))
+        ok('A_learn_profile_button', await pop.evaluate("!!document.getElementById('learn_profile_btn')"))
         await pop.click("#ai_bar_btns button[data-k='gemini']")
         await pop.wait_for_timeout(150)
         saved = await pop.evaluate("chrome.storage.local.get({ai_provider:'claude'}).then(r=>r.ai_provider)")

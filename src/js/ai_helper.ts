@@ -450,9 +450,17 @@ input[type=checkbox]{accent-color:var(--a);width:16px;height:16px}
 		return null;
 	}
 
+	async function learnPreamble(): Promise<string> {
+		try {
+			return (await chrome.runtime.sendMessage({type: "tfdl_learn_preamble"}))?.text || "";
+		} catch {
+			return "";
+		}
+	}
+
 	async function run() {
 		const instruction = custom.value.trim() || settings.ai_preset;
-		const prompt = buildPrompt(instruction, selOnly.checked);
+		const prompt = (await learnPreamble()) + buildPrompt(instruction, selOnly.checked);
 		const p = PROVIDERS[settings.ai_provider];
 		setOpen(false);
 		// Gemini's link can't carry a prompt, so it always goes through the clipboard.

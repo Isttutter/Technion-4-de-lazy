@@ -152,17 +152,22 @@ async function send(instruction: string): Promise<boolean> {
 	const prompt =
 		`${instruction}${settings.ai_hebrew_rtl ? `\n\n${RTL_RULES}` : ""}` +
 		(transcript ? `\n\n---\nתמלול ההרצאה:\n${transcript.slice(0, 50000)}` : "");
-	const opened = await openAIWithFiles(prompt, settings.ai_provider, frames, (ok) =>
-		ok
-			? msg("✓ התמונות צורפו בצ'אט. עבור ללשונית של ה־AI ולחץ שלח.")
-			: msg("לא הצלחתי לצרף אוטומטית — פתח את הצ'אט, גרור את התמונות ושלח.", true)
+	const opened = await openAIWithFiles(
+		prompt,
+		settings.ai_provider,
+		frames,
+		(ok) =>
+			ok
+				? msg("✓ התמונות צורפו בצ'אט. עבור ללשונית של ה־AI ולחץ שלח.")
+				: msg("לא הצלחתי לצרף אוטומטית — פתח את הצ'אט, גרור את התמונות ושלח.", true),
+		{learning: true}
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${settings.ai_provider === "claude" ? "Claude" : "ChatGPT"} ומצרף ${frames.length} תמונות…`);
 		return true;
 	}
 	await copyText(prompt);
-	const r = await sendToAI(prompt, settings.ai_provider);
+	const r = await sendToAI(prompt, settings.ai_provider, {learning: true});
 	msg(r.ok ? "✓ ההוראה הועתקה. צרף ב־AI את התמונות שתשמור, או השתמש ב־Claude/ChatGPT לצירוף אוטומטי." : r.msg, !r.ok);
 	return r.ok;
 }

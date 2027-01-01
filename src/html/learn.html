@@ -1,0 +1,81 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>פרופיל הלמידה שלי | %BRAND_NAME%</title>
+		<link rel="stylesheet" href="../css/slides.css" type="text/css" />
+		<link rel="stylesheet" href="../css/focus.css" type="text/css" />
+		<script type="module" src="../js/learn.js"></script>
+	</head>
+	<body>
+		<main class="sl-wrap">
+			<header class="sl-head">
+				<img src="../icons/brand/logo.svg" alt="" class="sl-logo" />
+				<div>
+					<h1>פרופיל הלמידה שלי</h1>
+					<div class="sl-sub">כמה שאלות קצרות פעם אחת, כדי שכל צ'אט עם AI יתאים לאיך שאתה לומד.</div>
+				</div>
+			</header>
+
+			<section class="sl-card">
+				<form id="learn_form">
+					<div class="sl-row fx-ctrls">
+						<label
+							>תחום לימוד
+							<input type="text" id="lp_field" maxlength="80" placeholder="לדוגמה: מדעי המחשב" />
+						</label>
+						<label
+							>שנה
+							<input type="text" id="lp_year" maxlength="40" placeholder="לדוגמה: שנה ב׳" />
+						</label>
+					</div>
+
+					<fieldset class="fx-durs" id="lp_styles" aria-label="איך אוהב שמסבירים">
+						<legend>איך אתה אוהב שמסבירים לך? (אפשר כמה)</legend>
+					</fieldset>
+
+					<label class="lp-block"
+						>במה אתה חזק?
+						<input type="text" id="lp_strengths" maxlength="200" placeholder="לדוגמה: אלגברה, תכנות" />
+					</label>
+					<label class="lp-block"
+						>מה היית רוצה לחזק?
+						<input type="text" id="lp_improve" maxlength="200" placeholder="לדוגמה: הוכחות, אינטגרלים" />
+					</label>
+					<label class="lp-block"
+						>מטרה
+						<input type="text" id="lp_goal" maxlength="200" placeholder="לדוגמה: לעבור את מת״מ עם 90" />
+					</label>
+
+					<fieldset class="fx-durs" aria-label="שפת ההסבר">
+						<legend>שפת ההסבר המועדפת</legend>
+						<label><input type="radio" name="lp_lang" value="he" /> עברית</label>
+						<label><input type="radio" name="lp_lang" value="en" /> English</label>
+						<label><input type="radio" name="lp_lang" value="mix" /> עברית עם מונחים באנגלית</label>
+					</fieldset>
+
+					<label class="cr-opt"
+						><input type="checkbox" id="lp_inject" checked /> הוסף את הרקע הזה אוטומטית לצ'אטים של כלי
+						הלימוד (סיכומים, הרצאות, וידאו)</label
+					>
+
+					<div class="sl-row fx-ctrls">
+						<button class="sl-btn" id="lp_save" type="submit">שמירה</button>
+						<button class="sl-btn" id="lp_clear" type="button">ניקוי</button>
+					</div>
+					<div class="sl-status" id="lp_status" aria-live="polite"></div>
+				</form>
+				<details class="lp-preview">
+					<summary>תצוגה מקדימה: מה יישלח ל־AI</summary>
+					<pre id="lp_preview" class="lp-pre" dir="rtl"></pre>
+				</details>
+				<p class="sl-note">
+					הכול נשמר רק בדפדפן הזה, ונשלח ל־AI רק כשאתה לוחץ על כלי לימוד ורק אם סימנת את התיבה למעלה. זהו
+					תיאור סגנון בלבד — <b>אל תכתוב כאן ציונים, מספרי זהות, פרטי התחברות או מידע רפואי</b>; דברים כאלה לא
+					נשמרים ולא נשלחים.
+				</p>
+			</section>
+		</main>
+	</body>
+</html>

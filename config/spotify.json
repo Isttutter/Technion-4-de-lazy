@@ -1,0 +1,5 @@
+{
+	"$comment": "Spotify control: ONE app registration owned by the extension publisher; every user signs in with their own Spotify account via OAuth PKCE. clientId is the public Client ID from the Spotify developer dashboard (https://developer.spotify.com/dashboard), NOT a secret — PKCE uses no secret, so never put a client secret here. Add the extension's redirect URI https://<EXTENSION_ID>.chromiumapp.org/ to the app's Redirect URIs. Until clientId is set, Spotify control is off and only the 'open web player' buttons show. Forks/dev: override with TFDL_SPOTIFY_CLIENT_ID.",
+	"clientId": "",
+	"$clientIdTodo": "PUBLISHER_SPOTIFY_CLIENT_ID: still missing. Until set, playback control is disabled and the extension falls back to opening the Spotify / Apple Music web player."
+}

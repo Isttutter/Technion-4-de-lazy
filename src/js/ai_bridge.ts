@@ -8,6 +8,7 @@
 
 import {safePathPart} from "./utils.js";
 import {messageIdFromOutlookUrl} from "./outlook_graph.js";
+import {buildPreamble} from "./learn_core.js";
 
 type BridgeStatus = "off" | "connecting" | "connected" | "no_token" | "bad_token" | "waiting";
 type SessionState = {tfdl_shared_tab: number; tfdl_status: BridgeStatus};
@@ -437,6 +438,11 @@ if (IS_BACKGROUND)
 						await chrome.storage.session.set({[`tfdl_pf_${tab.id}`]: entry}).catch(() => undefined);
 					}
 					return {ok: true};
+				}
+				case "tfdl_learn_preamble": {
+					// Content-script study tools ask for the opt-in learning preamble; one source of truth (learn_core).
+					const {learn_profile} = await chrome.storage.local.get({learn_profile: null});
+					return {text: buildPreamble(learn_profile)};
 				}
 				case "tfdl_open_ai": {
 					// From a content script (floating "Ask AI", Panopto) for providers we can't auto-attach to.

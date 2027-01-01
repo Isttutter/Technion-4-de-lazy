@@ -328,14 +328,15 @@ async function sendFile(instruction: string): Promise<boolean> {
 		(ok) =>
 			ok
 				? msg("✓ הקובץ צורף בצ'אט. עבור ללשונית של ה־AI ולחץ שלח.")
-				: msg("לא הצלחתי לצרף אוטומטית — הקובץ ירד לתיקיית ההורדות. גרור אותו לחלון הצ'אט ושלח.", true)
+				: msg("לא הצלחתי לצרף אוטומטית — הקובץ ירד לתיקיית ההורדות. גרור אותו לחלון הצ'אט ושלח.", true),
+		{learning: true}
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${provider === "claude" ? "Claude" : "ChatGPT"} עם ההוראה ומצרף לשם את "${fname}"…`);
 		return true;
 	}
 	const name = downloadOriginal();
-	const r = await sendToAI(prompt, provider);
+	const r = await sendToAI(prompt, provider, {learning: true});
 	msg(r.ok ? `✓ הקובץ "${name}" ירד לתיקיית ההורדות וההוראה הועתקה. גרור את הקובץ לחלון הצ'אט ושלח.` : r.msg, !r.ok);
 	return r.ok;
 }
@@ -355,10 +356,15 @@ async function sendText(instruction: string): Promise<boolean> {
 	const txtName = `${(title || "חומר").replace(/[\\/:*?"<>|]+/g, " ").slice(0, 100)} - טקסט.txt`;
 	const bytes = new TextEncoder().encode(`\uFEFF${extracted.text}`);
 	const file = {name: txtName, mime: "text/plain;charset=utf-8", b64: toBase64(bytes.buffer)};
-	const opened = await openAIWithFiles(shortInstruction, provider, [file], (ok) =>
-		ok
-			? msg("✓ קובץ הטקסט צורף בצ'אט. עבור ללשונית של ה־AI ולחץ שלח.")
-			: msg("לא הצלחתי לצרף אוטומטית — קובץ הטקסט ירד להורדות. גרור אותו לחלון הצ'אט ושלח.", true)
+	const opened = await openAIWithFiles(
+		shortInstruction,
+		provider,
+		[file],
+		(ok) =>
+			ok
+				? msg("✓ קובץ הטקסט צורף בצ'אט. עבור ללשונית של ה־AI ולחץ שלח.")
+				: msg("לא הצלחתי לצרף אוטומטית — קובץ הטקסט ירד להורדות. גרור אותו לחלון הצ'אט ושלח.", true),
+		{learning: true}
 	);
 	if (opened) {
 		msg(`✓ פתחתי את ${provider === "claude" ? "Claude" : "ChatGPT"} עם ההוראה ומצרף את קובץ הטקסט…`);
@@ -366,7 +372,7 @@ async function sendText(instruction: string): Promise<boolean> {
 	}
 	// Gemini / Perplexity / copy: no auto-attach — download the .txt and send the full prompt (prefilled or copied).
 	saveTxt();
-	const r = await sendToAI(buildPrompt(instruction), provider);
+	const r = await sendToAI(buildPrompt(instruction), provider, {learning: true});
 	msg(r.ok ? `${r.msg}. בנוסף קובץ הטקסט ירד להורדות — אפשר לגרור אותו לצ'אט במקום להדביק.` : r.msg, !r.ok);
 	return r.ok;
 }

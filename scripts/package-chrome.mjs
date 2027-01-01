@@ -13,6 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import {ZipArchive} from "archiver";
 import {outlookConfig} from "./outlook-config.mjs";
+import {spotifyConfig} from "./spotify-config.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, process.env.TFDL_OUT_DIR || "dist");
@@ -30,21 +31,30 @@ const manifest = JSON.parse(fs.readFileSync(path.join(dist, "manifest.json"), "u
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const changelogTop = /^## (\d+\.\d+\.\d+)/m.exec(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"))?.[1];
 
-// Outlook drafts through the account need the publisher's shared Microsoft app (config/outlook.json clientId).
-// Without one the feature is switched off in the build (entry points hidden, `identity` and Graph access dropped from
-// the manifest) and the "📥 insert into Outlook draft" button covers drafts on its own. Check that it really is off.
+// Optional integrations gate optional permissions: Outlook drafts need a Microsoft app (config/outlook.json clientId)
+// and Spotify control needs a Spotify app (config/spotify.json clientId). Whichever is unconfigured has its optional
+// access dropped from the build, so the store never asks for permissions it can't use. `identity` is shared by both.
 const outlook = outlookConfig(root);
-if (!outlook.clientId) {
-	const leftovers = [
-		...(manifest.optional_permissions ?? []).filter((p) => p === "identity"),
-		...(manifest.optional_host_permissions ?? []).filter((h) => h.startsWith("https://graph.microsoft.com/")),
-	];
-	if (leftovers.length)
-		fail(`Outlook drafts are off (no clientId) but the manifest still asks for: ${leftovers.join(", ")}`);
-	console.log(
-		"ℹ Outlook drafts through the account: off (no clientId in config/outlook.json); the 📥 insert button works without it."
+const spotify = spotifyConfig(root);
+const optHosts = manifest.optional_host_permissions ?? [];
+const leftovers = [];
+if (!outlook.clientId) leftovers.push(...optHosts.filter((h) => h.startsWith("https://graph.microsoft.com/")));
+if (!spotify.clientId)
+	leftovers.push(
+		...optHosts.filter(
+			(h) => h.startsWith("https://api.spotify.com/") || h.startsWith("https://accounts.spotify.com/")
+		)
 	);
-}
+if (!outlook.clientId && !spotify.clientId)
+	leftovers.push(...(manifest.optional_permissions ?? []).filter((p) => p === "identity"));
+if (leftovers.length)
+	fail(`an unconfigured integration left these optional permissions in the manifest: ${leftovers.join(", ")}`);
+if (!outlook.clientId)
+	console.log("ℹ Outlook drafts through the account: off (no clientId); the 📥 insert button works without it.");
+if (!spotify.clientId)
+	console.log(
+		"ℹ Spotify control: off (no clientId in config/spotify.json); the open-web-player buttons work without it."
+	);
 const builtPage = path.join(dist, "js", "outlook_draft.js");
 if (outlook.clientId && fs.existsSync(builtPage) && !fs.readFileSync(builtPage, "utf8").includes(outlook.clientId))
 	fail("dist/ was built with a different Outlook client id than config/outlook.json; rebuild");

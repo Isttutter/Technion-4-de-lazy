@@ -7,12 +7,14 @@ import {minify as minifyHTMLSVG} from "html-minifier-next";
 import {transform as minifyCSS} from "lightningcss";
 import {ZipArchive} from "archiver";
 import {outlookConfig} from "./scripts/outlook-config.mjs";
+import {spotifyConfig} from "./scripts/spotify-config.mjs";
 import {mathRules} from "./src/math/math-rules.mjs";
 
 const brand = JSON.parse(fs.readFileSync(resolve(import.meta.dirname, "brand.json"), "utf8"));
 // Outlook drafts: the publisher's one shared app registration (public client id, no secret) and the tenant students
 // sign in from (Technion by default). See scripts/outlook-config.mjs and docs/OUTLOOK_SETUP.md.
 const outlook = outlookConfig(resolve(import.meta.dirname));
+const spotify = spotifyConfig(resolve(import.meta.dirname));
 const escapeHTML = (v: string) =>
 	v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // Optional support link. Payments stay on the creator's external PayPal page; anything that is not an
@@ -127,16 +129,21 @@ function brandManifest(text: string): string {
 	else delete m.homepage_url;
 	m.action.default_title = brand.name;
 	m.browser_specific_settings.gecko.id = brand.geckoId;
-	// Without a Microsoft app (config/outlook.json clientId), the Outlook-drafts-through-the-account feature is off:
-	// don't ship the optional permissions it alone would use. The "📥 insert into Outlook draft" button needs neither.
-	if (!outlook.clientId) {
-		m.optional_permissions = (m.optional_permissions ?? []).filter((p: string) => p !== "identity");
+	// Drop optional permissions that an un-configured integration alone would use, so the store build never asks for
+	// access it can't use. identity is shared by Outlook drafts and Spotify sign-in, so it stays if EITHER is set.
+	// The "📥 insert into Outlook draft" button and the "open web player" buttons need none of these.
+	if (!outlook.clientId)
 		m.optional_host_permissions = (m.optional_host_permissions ?? []).filter(
 			(h: string) => !h.startsWith("https://graph.microsoft.com/")
 		);
-		if (!m.optional_permissions.length) delete m.optional_permissions;
-		if (!m.optional_host_permissions.length) delete m.optional_host_permissions;
-	}
+	if (!spotify.clientId)
+		m.optional_host_permissions = (m.optional_host_permissions ?? []).filter(
+			(h: string) => !h.startsWith("https://api.spotify.com/") && !h.startsWith("https://accounts.spotify.com/")
+		);
+	if (!outlook.clientId && !spotify.clientId)
+		m.optional_permissions = (m.optional_permissions ?? []).filter((p: string) => p !== "identity");
+	if (!m.optional_permissions?.length) delete m.optional_permissions;
+	if (!m.optional_host_permissions?.length) delete m.optional_host_permissions;
 	return JSON.stringify(m, null, "\t");
 }
 
@@ -385,6 +392,7 @@ export default defineConfig(({mode}) => {
 			"window.IS_PRODUCTION": JSON.stringify(isProd),
 			"__BRAND__": JSON.stringify(brand),
 			"__OUTLOOK__": JSON.stringify(outlook),
+			"__SPOTIFY__": JSON.stringify(spotify),
 			// Formula rules + KaTeX/renderer tags for "build a study site" prompts (src/math/math-rules.mjs).
 			"__MATH_RULES__": JSON.stringify(mathRules()),
 		},

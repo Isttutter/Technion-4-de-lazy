@@ -458,7 +458,17 @@ code{display:inline-block;background:var(--soft);border-radius:4px;padding:2px 6
 	 * actually gets the script to Claude: a full transcript is far too long to prefill into a URL or paste
 	 * reliably, so it travels as a file. Claude/ChatGPT get the files attached automatically; other AIs get them
 	 * downloaded so the user can drag them in. */
+	// The opt-in learning preamble, fetched from the background (one source of truth in learn_core).
+	async function learnPreamble(): Promise<string> {
+		try {
+			return (await chrome.runtime.sendMessage({type: "tfdl_learn_preamble"}))?.text || "";
+		} catch {
+			return "";
+		}
+	}
+
 	async function sendToAI(instruction: string, files: Frame[]) {
+		instruction = (await learnPreamble()) + instruction;
 		const make = AI_URL[ai_provider] ?? null;
 		const list = files.slice(0, 5);
 		const names = list.map((f) => f.name).join(", ") || "ללא קבצים";
