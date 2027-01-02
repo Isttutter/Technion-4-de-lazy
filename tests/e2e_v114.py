@@ -114,6 +114,26 @@ async def main():
         sel2 = await pop.evaluate("document.querySelector('#ai_bar_btns button.sel')?.dataset.k")
         ok('A_ai_bar_syncs_external', sel2 == 'perplexity', sel2)
         await pop.evaluate("chrome.storage.local.set({ai_provider:'claude'})")
+
+        # Quick search: English query finds a Hebrew-labelled tool; a typo still finds it (with a "did you mean"
+        # note); an English link query surfaces a link; nonsense shows "no results".
+        async def search(term):
+            await pop.fill("#tsk_search", term)
+            await pop.wait_for_timeout(150)
+        vis = lambda sel: pop.evaluate(f"(() => {{const e=document.querySelector({json.dumps(sel)}); return !!e && !e.classList.contains('tsk-filtered-out') && getComputedStyle(e).display!=='none';}})()")
+        await search("moodle")
+        ok('S_search_english_hits_hebrew_tool', await vis("#cal_moodle"))
+        ok('S_search_no_results_hidden', await pop.evaluate("getComputedStyle(document.getElementById('tsk_no_results')).display==='none'"))
+        await search("mooodle")
+        ok('S_search_typo_still_finds', await vis("#cal_moodle"))
+        ok('S_search_did_you_mean_shown', await pop.evaluate("getComputedStyle(document.getElementById('tsk_did_you_mean')).display!=='none'"))
+        await search("home front command")
+        ok('S_search_english_finds_oref', await pop.evaluate("[...document.querySelectorAll('#links_content a:not(.tsk-filtered-out)')].some(a => (a.getAttribute('href')||'').includes('oref.org.il'))"))
+        await search("can i shower")
+        ok('S_search_finds_canishower', await pop.evaluate("[...document.querySelectorAll('#links_content a:not(.tsk-filtered-out)')].some(a => (a.getAttribute('href')||'').includes('canishower'))"))
+        await search("zzqqxnope")
+        ok('S_search_nonsense_no_results', await pop.evaluate("getComputedStyle(document.getElementById('tsk_no_results')).display!=='none'"))
+        await search("")
         await pop.close()
 
         # ---------- B. calm music: plays on click, stops, no network ----------

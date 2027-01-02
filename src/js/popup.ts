@@ -1,5 +1,7 @@
 import {CommonPopup} from "./common_popup.js";
 import {AI_ADVICE, PROVIDER_KEYS, PROVIDER_NAME, type Provider, asProvider} from "./ai_shared.js";
+import {normalize, scoreItem} from "./search_match.js";
+import {aliasesFor} from "./search_aliases.js";
 import {resetBadge, reverseString, xorStrings} from "./utils.js";
 
 function makeTabsClicky(tabs: NodeListOf<HTMLDivElement>, popup: HTMLDivElement[]) {
@@ -235,56 +237,68 @@ async function setup() {
 new CommonPopup("", ["main"], document.title);
 await setup();
 
-// --- Quick search over tools & links (Technion 4 de lazy) ---
+// --- Quick search over tools & links: bilingual (Hebrew + English), typo-tolerant, with a "did you mean" fallback ---
 function setupQuickSearch() {
 	const input = document.getElementById("tsk_search") as HTMLInputElement | null;
 	if (!input) return;
 	const tabsBar = document.getElementById("tabs") as HTMLDivElement,
 		tools = document.getElementById("tools_content") as HTMLDivElement,
 		links = document.getElementById("links_content") as HTMLDivElement,
-		noResults = document.getElementById("tsk_no_results") as HTMLDivElement;
+		noResults = document.getElementById("tsk_no_results") as HTMLDivElement,
+		didYouMean = document.getElementById("tsk_did_you_mean") as HTMLDivElement;
 	const items = [
 		...tools.querySelectorAll<HTMLAnchorElement>(":scope > a"),
 		...links.querySelectorAll<HTMLAnchorElement>(":scope > a"),
 	];
-	const normalise = (s: string) =>
-		s
-			.toLowerCase()
-			.replace(/["'״׳־–-]/g, "")
-			.replace(/\s+/g, " ")
-			.trim();
+	// Haystack = visible label + title + icon alt + bilingual alias keywords, so English queries and synonyms match.
 	const haystack = new Map(
-		items.map((a) => [a, normalise(`${a.textContent ?? ""} ${a.title} ${a.querySelector("img")?.alt ?? ""}`)])
+		items.map((a) => [
+			a,
+			`${a.textContent ?? ""} ${a.title} ${a.querySelector("img")?.alt ?? ""} ${aliasesFor({id: a.id, href: a.getAttribute("href") ?? ""})}`,
+		])
 	);
 	let savedDisplay: [string, string] | null = null;
 
+	const reset = () => {
+		items.forEach((a) => a.classList.remove("tsk-filtered-out", "tsk-search-hit"));
+		if (savedDisplay) [tools.style.display, links.style.display] = savedDisplay;
+		savedDisplay = null;
+		tabsBar.style.display = "";
+		links.classList.remove("tsk-searching");
+		noResults.style.display = "none";
+		didYouMean.style.display = "none";
+	};
+
 	input.addEventListener("input", () => {
-		const q = normalise(input.value);
-		if (!q) {
-			items.forEach((a) => a.classList.remove("tsk-filtered-out"));
-			if (savedDisplay) [tools.style.display, links.style.display] = savedDisplay;
-			savedDisplay = null;
-			tabsBar.style.display = "";
-			links.classList.remove("tsk-searching");
-			noResults.style.display = "none";
-			return;
-		}
+		if (!normalize(input.value)) return reset();
 		if (!savedDisplay) savedDisplay = [tools.style.display, links.style.display];
 		tabsBar.style.display = "none";
 		links.classList.add("tsk-searching");
 		tools.style.display = "block";
 		links.style.display = "block";
-		let hits = 0;
+
+		// Score every item (including ones hidden at rest, e.g. login-gated tools), keep the matches,
+		// and remember whether any matched exactly (vs. only via typo-correction).
+		const scored = items
+			.map((a) => ({a, r: scoreItem(input.value, haystack.get(a) ?? "")}))
+			.filter((x): x is {a: HTMLAnchorElement; r: {score: number; fuzzy: boolean}} => x.r !== null)
+			.sort((x, y) => y.r.score - x.r.score);
+		const keep = new Set(scored.map((x) => x.a));
+		// A match is shown even if it was display:none at rest — the user searched for it on purpose;
+		// .tsk-search-hit overrides the inline display so the item surfaces.
 		for (const a of items) {
-			const match = (haystack.get(a) ?? "").includes(q);
-			a.classList.toggle("tsk-filtered-out", !match);
-			if (match && a.style.display !== "none") hits++;
+			a.classList.toggle("tsk-filtered-out", !keep.has(a));
+			a.classList.toggle("tsk-search-hit", keep.has(a));
 		}
-		noResults.style.display = hits ? "none" : "block";
+
+		const anyExact = scored.some((x) => !x.r.fuzzy);
+		noResults.style.display = scored.length ? "none" : "block";
+		// When we only found approximate matches, say so instead of pretending it was an exact hit.
+		didYouMean.style.display = scored.length && !anyExact ? "block" : "none";
 	});
 	input.addEventListener("keydown", (e) => {
 		if (e.key === "Enter") {
-			const first = items.find((a) => !a.classList.contains("tsk-filtered-out") && a.style.display !== "none");
+			const first = items.find((a) => a.classList.contains("tsk-search-hit"));
 			first?.click();
 		} else if (e.key === "Escape" && input.value) {
 			e.preventDefault();

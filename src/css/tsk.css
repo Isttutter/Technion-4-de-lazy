@@ -413,8 +413,21 @@ html #tsk_no_results {
 	font-size: 15px;
 }
 
+html #tsk_did_you_mean {
+	color: var(--tsk-muted);
+	text-align: center;
+	padding: 8px 10px 2px;
+	font-size: 13px;
+}
+
 html .tsk-filtered-out {
 	display: none !important;
+}
+
+/* A search match is forced visible even if it was hidden at rest (e.g. a login-gated tool),
+   since the user searched for it by name. All searchable items are .screens a (flex). */
+html .screens a.tsk-search-hit {
+	display: flex !important;
 }
 
 /* tabs: Meta style — blue label + 3px underline */

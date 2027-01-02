@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.14.12
+
+- **🔎 Bilingual, typo-tolerant quick search.** The popup search box now matches every tool, link and app by its
+  Hebrew _and_ English name (plus common synonyms), so "moodle", "מודל", "grades", "ציונים", "calendar" or "לוח"
+  all find the right button. Searches are forgiving of typos ("mooodle", "טיימרr") via edit-distance matching, and
+  when only an approximate match is found the list is headed "לא נמצאה התאמה מדויקת — אלה הכי קרובים:". Nothing
+  matching shows a clear "no results". A tool that's hidden until you log in (e.g. the Moodle-assignments button)
+  now still surfaces when you search for it by name.
+- **🔔 Emergency & safety links.** New "🔔 חירום ובטיחות" section with **פיקוד העורף** (oref.org.il — alerts and
+  shelter guidance) and **canishower.com** (how long you have to shower by your area's shelter time).
+- **📄 Spotify doc.** `docs/SPOTIFY_SETUP.md` now explains why the published build ships Spotify control OFF: since
+  Feb 2026 a new Client ID needs the developer to have Premium, caps Dev-Mode apps at 5 hand-added users, and needs
+  ~250k MAU for public quota — so a shared ID isn't viable for distribution. The login-free web-player buttons work
+  for everyone; setting a Client ID is documented for self-use / small groups only.
+
 ## 1.14.11
 
 - **⏲️ טיימר** — a one-shot countdown on the study page (presets 5/10/15/25/45 min or a custom length, start/pause/
