@@ -10,7 +10,7 @@
 		"48": "icons/brand/icon-48.png",
 		"128": "icons/brand/icon-128.png"
 	},
-	"version": "1.14.12",
+	"version": "1.14.13",
 	"manifest_version": 3,
 	"browser_specific_settings": {
 		"gecko": {
@@ -191,6 +191,12 @@
 		{
 			"matches": ["https://portalex.technion.ac.il/*"],
 			"js": ["js/sap_nav.js"],
+			"run_at": "document_idle"
+		},
+		{
+			"matches": ["https://portalex.technion.ac.il/sap/bc/ui5_ui5/sap/her_myrequest/*"],
+			"js": ["js/sap_files.js"],
+			"all_frames": true,
 			"run_at": "document_idle"
 		},
 		{

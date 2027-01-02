@@ -68,6 +68,9 @@ _Last updated: 9 December 2026 (v1.14.0)_
 - **Summarize a whole topic.** "✨ סכם את כל הקבצים בנושא" downloads that Moodle topic's files from Moodle into your
   browser, extracts their text locally, and — only when you pick an action — sends the merged text to your chosen AI as
   one text file, like any other summary.
+- **SAP request files.** "📦 כל הקבצים של הבקשה" and "🗂️ הקבצים מכל הבקשות" read your request documents from the
+  Technion's SAP service, with the login you already have, only when you press them. The ZIP is built in your browser
+  and saved to your Downloads folder. Nothing is sent anywhere or kept by the extension.
 - **NotebookLM through Claude Code.** That button only downloads the material to your Downloads folder and copies a
   ready prompt. Nothing is sent anywhere until you paste the prompt into Claude Code yourself.
 - **Calm study music** is generated live on your computer (Web Audio). No audio files are downloaded and no network

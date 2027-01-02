@@ -48,6 +48,17 @@
 			],
 		},
 		{
+			title: "📦 הורדת כל המסמכים מהבקשות שלי",
+			keys: "הורדה להוריד קבצים מסמכים תעודת ציונים אישור zip בקשות download files",
+			steps: "פותחים את <b>הבקשות שלי</b> ולוחצים למטה על <b>📦 כל הקבצים של הבקשה</b>, או על <b>🗂️ הקבצים מכל הבקשות</b>. הכול נשמר בקובץ <bdi>ZIP</bdi> אחד.",
+			links: [
+				[
+					"פתח את הבקשות שלי",
+					"https://portalex.technion.ac.il/sap/bc/ui5_ui5/sap/her_myrequest/index.html?sap-language=HE",
+				],
+			],
+		},
+		{
 			title: "📄 אישור לימודים / גיליון ציונים רשמי",
 			keys: "אישור לימודים גיליון ציונים תעודה מסמך רשמי",
 			steps: "את האישורים הרשמיים מוציאים באתר שירותי הסטודנטים: <b>Transcripts and Certificates</b> (אישורים וגיליונות).",
@@ -132,9 +143,10 @@
 	const root = host.attachShadow({mode: "open"});
 	root.innerHTML = `
 <style>
-:host{--a:#0866ff;--bg:#fff;--t:#050505;--m:#65676b;--s:#f0f2f5;--b:#e4e6eb;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:host{--a:#0866ff;--bg:#fff;--t:#050505;--m:#65676b;--s:#f0f2f5;--b:#e4e6eb}
 @media (prefers-color-scheme:dark){:host{--bg:#242526;--t:#e4e6eb;--m:#b0b3b8;--s:#3a3b3c;--b:#3e4042}}
-.fab{all:unset;cursor:pointer;background:var(--a);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgb(0 0 0/25%)}
+.panel{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.fab{all:unset;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;cursor:pointer;background:var(--a);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;box-shadow:0 6px 18px rgb(0 0 0/25%)}
 .panel{display:none;position:absolute;bottom:52px;right:0;width:360px;max-height:70vh;overflow:auto;background:var(--bg);color:var(--t);border-radius:12px;box-shadow:0 12px 28px rgb(0 0 0/25%);direction:rtl;text-align:right}
 .panel.open{display:block}
 .hd{position:sticky;top:0;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--b)}

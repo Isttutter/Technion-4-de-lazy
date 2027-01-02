@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.14.13
+
+- **📦 All the files of a SAP request in one ZIP.** On "הבקשות שלי" in the SAP portal, "📦 כל הקבצים של הבקשה" saves
+  every document of the open request, and "🗂️ הקבצים מכל הבקשות" saves the documents of all requests, one folder per
+  request. Both the documents the Technion issued and the files you attached are included. It uses the login you
+  already have, only reads, and builds the ZIP inside the browser. Files that fail are reported, not skipped silently.
+- **Fixed: a batch download could disappear.** When two batches were sent close together, they overwrote each other's
+  queue and one of them never downloaded. Queue steps now run one at a time.
+- The SAP navigation button now uses the same font as the rest of the extension.
+
 ## 1.14.12
 
 - **🔎 Bilingual, typo-tolerant quick search.** The popup search box now matches every tool, link and app by its

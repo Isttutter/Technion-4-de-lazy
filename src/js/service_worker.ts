@@ -652,6 +652,15 @@ async function TE_single_download(link: string, name: string) {
 	}
 }
 
+// The queue lives in storage, so each step is read → change → write. Steps run one at a time; otherwise two batches sent
+// close together overwrite each other's queue and one of them is lost.
+let downloadStep: Promise<unknown> = Promise.resolve();
+function inDownloadQueue(step: () => Promise<void>): Promise<void> {
+	const run = downloadStep.then(step);
+	downloadStep = run.catch((err) => console.error(`TPP: download queue step failed`, err));
+	return run;
+}
+
 async function TE_doDownloads(chunk: DownloadItem) {
 	const storageData: StorageData = await chrome.storage.local.get({dl_queue: []});
 	storageData.dl_queue.push(chunk);
@@ -947,7 +956,7 @@ async function handleLegacyMessage(message: {[key: string]: any}) {
 			await TE_single_download(message.link, message.name);
 			break;
 		case "multi_download":
-			await TE_doDownloads(message.chunk);
+			await inDownloadQueue(() => TE_doDownloads(message.chunk));
 			break;
 		case "silent_notification":
 			await TE_notification(message.message, true);
@@ -999,7 +1008,7 @@ async function TE_finishDownload(id: number, isError: boolean) {
 
 if (IS_BACKGROUND)
 	chrome.downloads.onChanged.addListener(async (delta) => {
-		const finishDownload = (isError = false) => TE_finishDownload(delta.id, isError);
+		const finishDownload = (isError = false) => inDownloadQueue(() => TE_finishDownload(delta.id, isError));
 
 		if (delta.state) {
 			if (delta.state.current === "complete") await finishDownload(false);
